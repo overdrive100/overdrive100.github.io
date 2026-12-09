@@ -98,7 +98,7 @@ const L=HIGH?33:31,H=HIGH?22:21,RT=5.5,RB=1.7,YB=HIGH?4.6:2.3,GH=9.4,GD=3.8,BR=1
 const GRAV=9.46,BGRAV=9.46;   // Rocket League's own numbers scaled to our ball (1 unit = 68.7uu): gravity 650uu/s²
 const CS=.75,CH=1.2*CS,CV=0.5*CS;      // car half length / half height (wheels included); CS shrinks the car to Rocket League's car-to-ball size
 const MAXDRIVE=20.5,MAXBOOST=33.5,ACC=23.3,BRAKE=51,COAST=7.6,BOOSTACC=14.4,BOOSTAIR=15.4;   // RL: 1410 / 2300 max speed, 1600 throttle, 3500 brake, 525 coast, 991.7 / 1058.3 boost
-const JUMP=4.25,JUMPHOLD=21.2,DJ=4.25,FLIP=7.3,FLIPWIN=999;   // RL: 291.7 jump, +1458 while held (0.2s), 291.7 second jump, 500 dodge   // like Sideswipe: no time limit on your second jump / flip
+const JUMP=5.6,JUMPHOLD=13.5,DJ=4.6,FLIP=8.6,FLIPWIN=999,GS=1.1;   // Sideswipe-snappy: same full-jump height as RL but more of it comes instantly, so a tap pops; stronger dodges; GS runs the whole game 10% faster than real RL   // RL: 291.7 jump, +1458 while held (0.2s), 291.7 second jump, 500 dodge   // like Sideswipe: no time limit on your second jump / flip
 const STEP=1/120, MATCH=120;
 const TC=['#2f8cff','#ff8a1f'],TC2=['#1550c8','#d4520e'],TCL=['#bfe0ff','#ffd9b0'];   // blue defends the left goal, orange the right
 const DIFF={rookie:{react:.28,flip:.35,aerial:0,boost:.5,err:1.6,jump:.55},pro:{react:.14,flip:.7,aerial:.5,boost:.85,err:.8,jump:.85},allstar:{react:.07,flip:.92,aerial:.9,boost:1,err:.35,jump:1}};
@@ -167,7 +167,7 @@ function carAxes(c){const cs=Math.cos(c.th),sn=Math.sin(c.th);return{X:{x:cs,y:s
 const PTS=[[CH,CV],[-CH,CV],[CH,-CV],[-CH,-CV],[0,-CV],[0,CV],[CH,0],[-CH,0]];
 function carStep(c,dt){
  const inp=c.inp,jp=inp.jump&&!c.prevJump;c.prevJump=inp.jump;
- c.hitCd=Math.max(0,c.hitCd-dt);c.turnT=Math.max(0,c.turnT-dt);c.bumpT=Math.max(0,(c.bumpT||0)-dt);c.djT=Math.max(0,(c.djT||0)-dt);
+ c.hitCd=Math.max(0,c.hitCd-dt);c.over=Math.max(0,(c.over||0)-dt*7);c.turnT=Math.max(0,c.turnT-dt);c.bumpT=Math.max(0,(c.bumpT||0)-dt);c.djT=Math.max(0,(c.djT||0)-dt);
  c.boosting=inp.boost&&c.boost>0&&S.phase==='play';
  if(c.boosting)c.boost=Math.max(0,c.boost-34*dt);else if(c.ground)c.boost=Math.min(100,c.boost+30*dt);   // boost only refills while your wheels are on a surface (or the ball)
  let {X,U,F}=carAxes(c);
@@ -192,7 +192,7 @@ function carStep(c,dt){
   if(c.boosting&&c.stand>.45){const sp=standPose(c);c.x=sp.x;c.y=sp.y;c.th=sp.th;c.stand=0;c.ground=false;c.jumped=false;c.canFlip=true;c.jt=0;c.holdT=1;c.w=0;const F2=carAxes(c).F;c.vx=F2.x*5;c.vy=F2.y*5;return}   // standing up + boost: blast off along the nose
   if(c.boosting)vf+=BOOSTACC*dt;
   if(vf>MAXDRIVE&&!c.boosting)vf-=6*dt;
-  vf=clamp(vf,-MAXDRIVE,MAXBOOST);
+  vf=clamp(vf,-MAXDRIVE,MAXBOOST+(c.over||0));
   c.vx=F.x*vf;c.vy=F.y*vf;c.wheel+=vf*dt/.3;
   if(jp){c.vx+=U.x*JUMP;c.vy+=U.y*JUMP;c.x+=U.x*.08;c.y+=U.y*.08;c.ground=false;c.jumped=true;c.canFlip=true;c.jt=0;c.holdT=0;sfx.jump();jumpFx(c);
    if(c.stand>.05){const sp=standPose(c);c.x=sp.x+U.x*.08;c.y=sp.y+U.y*.08;c.th=sp.th;c.stand=0;c.w=0}   // jumping from a stand keeps the nose where it was
@@ -216,12 +216,12 @@ function carStep(c,dt){
  if(jp&&c.canFlip&&(c.jt<FLIPWIN||!c.jumped)){
   c.canFlip=false;const sm=hyp(inp.sx,inp.sy);
   if(sm>.4){const dx=inp.sx/sm,dy=inp.sy/sm;   // flip toward wherever the stick points: forward, back, up (backflip), down (front flip), diagonals; neutral stick = double jump
-   const fk=1+.9*Math.min(1,hyp(c.vx,c.vy)/MAXBOOST)*Math.max(0,dx*sgn(c.vx||dx));c.vy=c.vy*.25;c.vx+=dx*FLIP*fk;c.vy+=dy*FLIP*.75;c.flipT=.65;
+   const fk=1+.9*Math.min(1,hyp(c.vx,c.vy)/MAXBOOST)*Math.max(0,dx*sgn(c.vx||dx));c.vy=c.vy*.25;c.vx+=dx*FLIP*fk;c.vy+=dy*FLIP*.75;c.flipT=.65;c.over=Math.max(0,hyp(c.vx,c.vy)-MAXBOOST);   // a dodge can carry you past boost speed for a moment, so flipping while boosting still kicks
    c.flipSpin=(Math.abs(dx)>.25?-sgn(dx):(dy<0?-c.dir:c.dir))*2*Math.PI/.65;sfx.flip();dust(c,10);c.flipN=(c.flipN||0)+1}
   else{c.vx+=U.x*DJ;c.vy+=U.y*DJ;sfx.jump();djFx(c);c.djN=(c.djN||0)+1;c.djT=.42}
  }
  if(c.boosting){c.vx+=F.x*BOOSTAIR*dt;c.vy+=F.y*BOOSTAIR*dt}
- const sp=hyp(c.vx,c.vy);if(sp>MAXBOOST){c.vx*=MAXBOOST/sp;c.vy*=MAXBOOST/sp}
+ const sp=hyp(c.vx,c.vy),cap=MAXBOOST+(c.over||0);if(sp>cap){c.vx*=cap/sp;c.vy*=cap/sp}
  c.x+=c.vx*dt;c.y+=c.vy*dt;
  // arena collision
  ({X,U,F}=carAxes(c));
@@ -268,22 +268,22 @@ function carBall0(c){
  const nlx=dx/d,nly=dy/d,nx=nlx*X.x+nly*U.x,ny=nlx*X.y+nly*U.y,pen=BR-d;
  ball.x+=nx*pen*.9;ball.y+=ny*pen*.9;c.x-=nx*pen*.1;c.y-=ny*pen*.1;
  const px=c.x+cx*X.x+cy*U.x-c.x,py=c.y+cx*X.y+cy*U.y-c.y;
- const cvx=c.vx-c.w*py,cvy=c.vy+c.w*px;
+ const wc=c.flipT>0?c.w:c.w*.4,cvx=c.vx-wc*py,cvy=c.vy+wc*px;   // air-turning only half counts, so swinging the car round under the ball doesn't smack it
  const vrx=ball.vx-cvx,vry=ball.vy-cvy,vn=vrx*nx+vry*ny;
  if(vn>=0||c.hitCd>0)return;
- const rel=Math.min(hyp(ball.vx-c.vx,ball.vy-c.vy),67);   // RL: relative speed of car and ball, capped at 4600uu/s
+ const rel=Math.min(hyp(ball.vx-c.vx,ball.vy-c.vy),-vn*1.35+1,67);   // how squarely you meet it: a graze is a soft touch, not a rocket   // RL: relative speed of car and ball, capped at 4600uu/s
  const mb=1,mc=6,j=-vn/(1/mb+1/mc);   // RL: the car is 6x the ball's mass and the contact itself has no bounce...
  ball.vx+=nx*j/mb;ball.vy+=ny*j/mb;c.vx-=nx*j/mc;c.vy-=ny*j/mc;
  const CF=carAxes(c).F;let ex=ball.x-c.x,ey=ball.y-c.y;const fd=ex*CF.x+ey*CF.y;ex-=CF.x*fd*.35;ey-=CF.y*fd*.35;ey*=.35;const el=hyp(ex,ey)||1;ex/=el;ey/=el;
  const fac=rel<7.28?.65:rel<33.5?.65-.1*(rel-7.28)/26.2:.55-.25*(rel-33.5)/33.5;   // ...the kick comes from Psyonix's extra hit impulse (forward part x0.65, vertical x0.35, factor .65 -> .55 -> .30)
  const rs=Math.min(rel,34),extra=rel*fac;
  ball.vx+=ex*extra;ball.vy+=ey*extra;
- {const o=cars.find(q=>q!==c);if(o&&o.lastHitT!==undefined&&S.t-o.lastHitT<.12&&sgn(ball.x-c.x)!==sgn(ball.x-o.x)){const sp=Math.min(hyp(ball.vx,ball.vy),30);const so=hyp(o.vx,o.vy),sc=hyp(c.vx,c.vy);ball.vx=clamp((sc-so)*sgn(ball.x-o.x)*.25,-6,6)+(rnd()-.5)*4;ball.vy=Math.max(ball.vy,0)*.3+sp*.8+4}}   // 50/50: squeezed between two cars, the ball pops up instead of rocketing off
+ {const o=cars.find(q=>q!==c);if(o&&o.lastHitT!==undefined&&S.t-o.lastHitT<.12&&sgn(ball.x-c.x)!==sgn(ball.x-o.x)){const sp=Math.min(hyp(ball.vx,ball.vy),20);const so=hyp(o.vx,o.vy),sc=hyp(c.vx,c.vy);ball.vx=clamp((sc-so)*sgn(ball.x-o.x)*.25,-6,6)+(rnd()-.5)*4;ball.vy=Math.max(ball.vy,0)*.3+sp*.6+3}}   // 50/50: squeezed between two cars, the ball pops up instead of rocketing off
  c.lastHitT=S.t;
  {const front=lx*c.dir>HX*.55&&Math.abs(ly)<HY*1.6,back=lx*c.dir<-HX*.7,spin=Math.abs(c.flipT>0?c.flipSpin:c.w),sh=c.flipT>.4&&c.flipT<.62&&front&&rs>15?'red':(back&&!c.ground&&spin>4&&rs>15?'gold':null);   // earned only: red = the nose meets the ball in the first instant of a flip (perfect timing), gold = whipping the back of the car into it mid-spin
   if(sh==='red'){ball.vx*=1.15;ball.vy*=1.15}   // shot types: timed flip = red critical hit, back of the car = gold shot
   if(sh){ball.shot=sh;ball.shotT=S.t;if(sh==='gold'){ball.vx+=ex*2;ball.vy+=ey*2}if(human(c))banner(sh==='red'?'CRITICAL HIT':'GOLD SHOT','',sh==='red'?'#ff4d5e':'#ffc23a',.8,true)}else if(rs>6)ball.shot=null}
- c.hitCd=.06;
+ c.hitCd=.12;
  if(!c.ground&&ly<-HY*.3&&Math.abs(lx)<HX){if(!c.canFlip&&human(c))banner('FLIP RESET','','#7ff7d4',.7,true);c.canFlip=true;c.jt=0;c.jumped=false;c.boost=Math.min(100,c.boost+35)}   // wheels on the ball: flip + boost reset
  const pw=hyp(ball.vx,ball.vy);
  const prev=ball.touch;ball.touch=c;ball.touchT=S.t;ball.touchAir=!c.ground&&c.y>4;ball.touchFlip=c.flipT>0;
@@ -487,9 +487,9 @@ function humanInput(c){
 function step(dt){
  S.t+=dt;
  if(S.phase==='menu'||S.phase==='over'){return}
- if(S.phase==='count'){S.cd-=dt;const s=Math.ceil(S.cd);if(s<beepAt&&s>=1){beepAt=s;sfx.beep(false)}if(S.cd<=0){S.phase='play';sfx.beep(true);banner('GO!','','#fff',.6,true)}
+ if(S.phase==='count'){S.cd-=dt/GS;const s=Math.ceil(S.cd);if(s<beepAt&&s>=1){beepAt=s;sfx.beep(false)}if(S.cd<=0){S.phase='play';sfx.beep(true);banner('GO!','','#fff',.6,true)}
   cars.forEach(c=>{if(human(c))humanInput(c);c.boost=100});return}
- if(S.phase==='play'&&!S.ot&&!TUT.on){S.clock=Math.max(0,S.clock-dt);
+ if(S.phase==='play'&&!S.ot&&!TUT.on){S.clock=Math.max(0,S.clock-dt/GS);
   if(S.clock===0&&ball.y<BR+.3){if(S.score[0]!==S.score[1]){endMatch();return}S.ot=true;banner('OVERTIME','next goal wins','#fff',1.6);kickoff();return}}
  if((S.t*60|0)%3===0)predict();
  // which goal is the ball heading into in the next ~1s
@@ -500,7 +500,7 @@ function step(dt){
  ball.rot-=ball.vx*dt/BR;
  if(S.phase==='play'&&ball.live){const gt=ball.x-BR>L?0:ball.x+BR<-L?1:-1;if(gt>=0){if(TUT.on)tutGoal(gt);else goal(gt)}}
  if(TUT.on)tutTick(dt);
- if(S.phase==='goal'){S.goalT-=dt;if(S.goalT<=0)afterGoal()}
+ if(S.phase==='goal'){S.goalT-=dt/GS;if(S.goalT<=0)afterGoal()}
  for(const c of cars){c.supersonic=hyp(c.vx,c.vy)>MAXBOOST-1.5}
 }
 
@@ -1174,7 +1174,7 @@ const ipx=(o,k)=>{const p=o['p'+k];if(p===undefined)return o[k];const d=o[k]-p;r
 const ipa=(o,k)=>{const p=o['p'+k];if(p===undefined)return o[k];return p+wrap(o[k]-p)*ALPHA};
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
  let ts=1;if(S.slow>0){S.slow-=dt;ts=.3}
- if(!S.pause){acc+=dt*ts;let n=0;while(acc>=STEP&&n<12){snap();step(STEP);acc-=STEP;n++}ALPHA=clamp(acc/STEP,0,1)}
+ if(!S.pause){acc+=dt*ts*GS;let n=0;while(acc>=STEP&&n<12){snap();step(STEP);acc-=STEP;n++}ALPHA=clamp(acc/STEP,0,1)}
  updParts(dt*ts);updRings(dt*ts);
  if(eng){const me=cars[0],sp=hyp(me.vx,me.vy);eng.o.frequency.value=55+sp*5+(me.boosting?30:0);eng.g.gain.value=S.phase==='play'||S.phase==='count'?.025+sp*.002:0}
  render(dt);}
