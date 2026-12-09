@@ -177,8 +177,9 @@ function carStep(c,dt){
   ({X,U,F}=carAxes(c));
   const sm=hyp(inp.sx,inp.sy);let thr=(inp.sx*F.x+inp.sy*F.y);
   const flat=n.y>.9;   // on flat floor the stick's left/right is the throttle: straight up (or down) does nothing
-  if(flat){thr=Math.abs(inp.sx)>.28?clamp(inp.sx*c.dir*1.4,-1,1):0}
-  else if(sm>.3&&Math.abs(thr)<.3*sm)thr=c.lastThr*sm;else thr=clamp(thr*1.4,-1,1);   // on ramps/walls/ceiling: follow the surface, keep going round curves
+  if(flat){thr=Math.abs(inp.sx)>.28?clamp(inp.sx*c.dir*1.4,-1,1):0;if(Math.abs(thr)>.3&&sm>.3){c.hx=inp.sx/sm;c.hy=inp.sy/sm}}
+  else if(sm>.3&&c.hx!==undefined&&(inp.sx*c.hx+inp.sy*c.hy)>.7*sm)thr=c.lastThr*sm;   // still holding the direction you drove onto the wall with: keep driving, round the corner and across the ceiling
+  else if(sm>.3&&Math.abs(thr)<.3*sm)thr=c.lastThr*sm;else{thr=clamp(thr*1.4,-1,1);if(sm>.3){c.hx=inp.sx/sm;c.hy=inp.sy/sm}}   // on ramps/walls/ceiling: follow the surface, keep going round curves
   if(c.bumpT>0)thr=0;if(c.boosting&&Math.abs(thr)<=.05&&!(c.stand>.2))thr=1;   // boosting always drives you forward   // just got bumped: no drive for a moment, so two cars bounce apart instead of pushing into each other forever
   {const vf0=c.vx*F.x+c.vy*F.y,fwd=inp.sx*c.dir;   // stick held up while (nearly) stopped: the car tips up on its back wheels toward the stick, all the way to vertical
    const want=flat&&inp.sy>.35&&c.bumpT<=0&&(inp.sy>Math.abs(inp.sx)*.9&&Math.abs(vf0)<5||c.boosting&&inp.sy>Math.abs(inp.sx)*.4)?clamp(Math.atan2(inp.sy,Math.max(0,fwd)),0,Math.PI/2):0;
@@ -200,7 +201,12 @@ function carStep(c,dt){
    return}
   c.x+=c.vx*dt;c.y+=c.vy*dt;
   const dist=-sd(c.x,c.y),n2=normal(c.x,c.y),gap=dist-CV,gn=-GRAV*n2.y,sticky=9+1.1*Math.abs(vf);
-  if(gap>.45||gn>sticky){c.ground=false;c.jumped=false;c.canFlip=true;c.jt=0;c.holdT=1}
+  const turn=Math.acos(clamp(n2.x*c.nx+n2.y*c.ny,-1,1)),edge=gap>.005&&turn>.03&&Math.abs(vf)*turn/dt>sticky*1.5;   // a convex edge (the goal's lip, the crossbar): at speed the surface drops away and you fly off it instead of wrapping round
+  c.slowT=n2.y<.3&&Math.abs(vf)<3.5?(c.slowT||0)+dt:0;   // too slow on a wall or the ceiling: your grip goes and you drop off
+  if(gap>.45||gn>sticky||edge||c.slowT>.3){c.ground=false;c.jumped=false;c.canFlip=true;c.jt=0;c.holdT=1;const slow=c.slowT>.3||gn>sticky;c.liftT=.15;c.slowT=0;
+   if(slow){c.vx+=n2.x*1.5;c.vy+=n2.y*1.5}
+   else{const sg=sgn(c.vx*F.x+c.vy*F.y)||1,nb=normal(c.x-F.x*sg*1.1,c.y-F.y*sg*1.1),bx=nb.x,by=nb.y,vo=c.vx*bx+c.vy*by;   // the surface just behind you is the one you're leaving: keep its angle exactly
+    if(vo<0){c.vx-=bx*vo;c.vy-=by*vo}c.th=Math.atan2(by,bx)-Math.PI/2;c.w=0;c.x+=bx*.07;c.y+=by*.07;c.keepT=.6;c.keepX=inp.sx;c.keepY=inp.sy}}   // off an edge: the stick you were driving with doesn't twist the car straight away, so you sail past the goal mouth and catch the wall above
   else{c.x-=n2.x*gap;c.y-=n2.y*gap}
   return;
  }
@@ -209,7 +215,7 @@ function carStep(c,dt){
  if(inp.roll&&c.rollT<=0&&c.flipT<=0){c.th+=Math.PI;c.dir*=-1;c.rollT=.28;sfx.flip()}   // air roll: half barrel roll, so you face the other way
  if(inp.jump&&c.jumped&&c.holdT<.2&&c.jt<.22){c.holdT+=dt;c.vx+=U.x*JUMPHOLD*dt;c.vy+=U.y*JUMPHOLD*dt}
  if(c.flipT>0){c.flipT-=dt;c.th+=c.flipSpin*dt;if(c.flipT<=0)c.w=c.flipSpin*.15}
- else{const sm=hyp(inp.sx,inp.sy);   // Sideswipe-style air control: the nose turns to point where the stick points
+ else{let sm=hyp(inp.sx,inp.sy);{const sv=hyp(c.vx,c.vy);if(!(sv>4&&(c.vx*F.x+c.vy*F.y)/sv>.85))c.keepT=Math.max(0,(c.keepT||0)-dt)}if(c.keepT>0&&hyp(inp.sx-c.keepX,inp.sy-c.keepY)<.35)sm=0;else c.keepT=0;   // Sideswipe-style air control: the nose turns to point where the stick points
   if(sm>.35){const nose=c.th+(c.dir<0?Math.PI:0),err=wrap(Math.atan2(inp.sy,inp.sx)-nose),tw=clamp(err*15,-10,10)*Math.min(1,sm*1.4);c.w+=(tw-c.w)*Math.min(1,dt*20)}   // free, snappy: the car swings round to wherever you point, any way, as far as you like
   else if(c.rollT<=0&&c.vy<0&&c.y<4.5&&c.jt>.3){const tw=clamp(wrap(-c.th)*6,-7,7);c.w+=(tw-c.w)*Math.min(1,dt*6)}   // hands off and dropping toward the floor: the car turns itself wheels-down to land
   else c.w*=1-Math.min(1,dt*1.3);c.th+=c.w*dt}
@@ -220,6 +226,7 @@ function carStep(c,dt){
    c.flipSpin=(Math.abs(dx)>.25?-sgn(dx):(dy<0?-c.dir:c.dir))*2*Math.PI/.65;sfx.flip();dust(c,10);c.flipN=(c.flipN||0)+1}
   else{c.vx+=U.x*DJ;c.vy+=U.y*DJ;sfx.jump();djFx(c);c.djN=(c.djN||0)+1;c.djT=.42}
  }
+ {const {U:U2}=carAxes(c);if(c.flipT<=0&&sd(c.x-U2.x*(CV+.35),c.y-U2.y*(CV+.35))>0){c.vx-=U2.x*7*dt;c.vy-=U2.y*7*dt;if(c.keepT>0)c.keepT=Math.max(c.keepT,.2)}}   // wheels a hair from a wall or the ceiling: they grab it, like RL's sticky wheels
  if(c.boosting){c.vx+=F.x*BOOSTAIR*dt;c.vy+=F.y*BOOSTAIR*dt}
  const sp=hyp(c.vx,c.vy),cap=MAXBOOST+(c.over||0);if(sp>cap){c.vx*=cap/sp;c.vy*=cap/sp}
  c.x+=c.vx*dt;c.y+=c.vy*dt;
@@ -231,7 +238,7 @@ function carStep(c,dt){
   const n=normal(bx,by),nx=n.x,ny=n.y,pen=best+.01;c.x+=nx*pen;c.y+=ny*pen;
   const vn=c.vx*nx+c.vy*ny;if(vn<0){c.vx-=nx*vn*1.12;c.vy-=ny*vn*1.12;c.vx*=.985;c.vy*=.985}
   const up=U.x*nx+U.y*ny;c.contactT+=dt;
-  if(up>.55&&c.flipT<=0&&!(c.liftT>0)){land(c,nx,ny);return}
+  if(up>.42&&c.flipT<=0&&!(c.liftT>0)){land(c,nx,ny);return}   // wheels roughly toward the surface: you stick to it, wall or ceiling
   const cr=U.x*ny-U.y*nx;
   if(c.contactT>.18||jp&&up<-.3){c.vx+=nx*5.5;c.vy+=ny*5.5;c.w=(cr>=0?1:-1)*10;c.flipT=0;c.contactT=-.35}   // auto-flip: stuck on the roof or side, the car pops up and rolls back onto its wheels
   else if(up>-.55){c.w+=(cr>=0?1:-1)*Math.max(Math.abs(cr),.35)*30*dt;c.flipT=0}
@@ -239,19 +246,23 @@ function carStep(c,dt){
 }
 function standPose(c){const a=(c.stand||0)*c.dir;if(!a)return{x:c.x,y:c.y,th:c.th};const {X,U}=carAxes(c),px=-c.dir*CH*.72,py=-CV*.8;   // pivot on the rear wheel
  const Px=c.x+X.x*px+U.x*py,Py=c.y+X.y*px+U.y*py,dx=c.x-Px,dy=c.y-Py,ca=Math.cos(a),sa=Math.sin(a);return{x:Px+dx*ca-dy*sa,y:Py+dx*sa+dy*ca,th:c.th+a}}
-function land(c,nx,ny){c.ground=true;c.djT=0;c.stand=0;c.jumped=false;c.canFlip=false;c.flipT=0;c.w=0;c.contactT=0;c.th=Math.atan2(ny,nx)-Math.PI/2;
+function land(c,nx,ny){{const d=-sd(c.x,c.y),m=normal(c.x,c.y),gp=d-CV;if(gp>0&&gp<1.2){nx=m.x;ny=m.y;c.x-=nx*gp;c.y-=ny*gp}}   // seat the car on the surface under it (landing nose-first on a curve)
+ c.ground=true;c.djT=0;c.stand=0;c.jumped=false;c.canFlip=false;c.flipT=0;c.w=0;c.contactT=0;c.th=Math.atan2(ny,nx)-Math.PI/2;
  const vn=c.vx*nx+c.vy*ny;c.vx-=nx*vn;c.vy-=ny*vn;c.nx=nx;c.ny=ny;if(vn<-4){sfx.land();landFx(c,vn<-9)}}
 
 // ================= ball physics =================
 function ballPhys(b,dt,fx){
- b.vy-=BGRAV*dt;const dr=1-.03*dt;b.vx*=dr;b.vy*=dr;b.x+=b.vx*dt;b.y+=b.vy*dt;
+ b.vy-=BGRAV*dt;const dr=1-.03*dt;b.vx*=dr;b.vy*=dr;b.x+=b.vx*dt;b.y+=b.vy*dt;b.w=b.w||0;
  const d=sd(b.x,b.y)+BR;
  if(d>0){const n=normal(b.x,b.y),nx=n.x,ny=n.y;b.x+=nx*d;b.y+=ny*d;const vn=b.vx*nx+b.vy*ny;
-  if(vn<0){b.vx-=1.6*vn*nx;b.vy-=1.6*vn*ny;const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;b.vx-=tx*vt*.015;b.vy-=ty*vt*.015;if(fx&&vn<-4)sfx.bounce(-vn)}}
+  if(vn<0){b.vx-=1.6*vn*nx;b.vy-=1.6*vn*ny;   // RL bounce: 0.6 restitution...
+   const tx=-ny,ty=nx,s=b.vx*tx+b.vy*ty-BR*b.w,as=Math.abs(s);   // ...and friction on the slip between the ball's surface and the wall (mu .285, as in RL): a sliding ball grabs and starts rolling, a rolling ball that meets a wall climbs it, spin kicks off the bounce
+   if(as>1e-4){const dvt=-Math.min(1,2*Math.abs(vn)/as)*.285*s;b.vx+=tx*dvt;b.vy+=ty*dvt;b.w=clamp(b.w-2.5*dvt/BR,-6,6)}
+   if(fx&&vn<-4)sfx.bounce(-vn)}}
  const sp=hyp(b.vx,b.vy);if(sp>87){b.vx*=87/sp;b.vy*=87/sp}   // RL ball max 6000uu/s
 }
 const PRED=[];for(let i=0;i<180;i++)PRED.push({x:0,y:0,vx:0,vy:0});
-function predict(){const b={x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy};for(let i=0;i<180;i++){ballPhys(b,1/120,false);ballPhys(b,1/120,false);const p=PRED[i];p.x=b.x;p.y=b.y;p.vx=b.vx;p.vy=b.vy}}
+function predict(){const b={x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy,w:ball.w||0};for(let i=0;i<180;i++){ballPhys(b,1/120,false);ballPhys(b,1/120,false);const p=PRED[i];p.x=b.x;p.y=b.y;p.vx=b.vx;p.vy=b.vy}}
 
 // ================= collisions =================
 function carBall(c){
@@ -310,7 +321,7 @@ function carCar(){if(TUT.on)return;
 function kickoff(){
  const sides=[-1,1];
  cars.forEach((c,i)=>{Object.assign(c,{x:sides[i]*Math.round(L*.54),y:CV,vx:0,vy:0,th:0,w:0,dir:-sides[i],ground:true,boost:100,rollT:0,jumped:false,canFlip:false,flipT:0,boosting:false,nx:0,ny:1,contactT:0,prevJump:true});c.ai.mode='';});
- Object.assign(ball,{x:0,y:BR+.01,vx:0,vy:0,touch:null,live:true});
+ Object.assign(ball,{x:0,y:BR+.01,vx:0,vy:0,w:0,touch:null,live:true});
  S.phase='count';S.cd=3;beepAt=4;
 }
 let beepAt=4;
@@ -497,7 +508,7 @@ function step(dt){
  for(const c of cars){if(TUT.on&&c!==cars[0])continue;if(S.phase==='play'){if(human(c))humanInput(c);else cpuInput(c,dt)}else{c.inp.sx=c.inp.sy=0;c.inp.jump=c.inp.boost=false}carStep(c,dt)}
  carCar();
  if(ball.live){ballPhys(ball,dt,true);for(const c of cars)if(!(TUT.on&&c!==cars[0]))carBall(c)}
- ball.rot-=ball.vx*dt/BR;
+ ball.rot+=(ball.w||0)*dt;
  if(S.phase==='play'&&ball.live){const gt=ball.x-BR>L?0:ball.x+BR<-L?1:-1;if(gt>=0){if(TUT.on)tutGoal(gt);else goal(gt)}}
  if(TUT.on)tutTick(dt);
  if(S.phase==='goal'){S.goalT-=dt/GS;if(S.goalT<=0)afterGoal()}
@@ -1062,7 +1073,7 @@ function camTarget(){
  const lim=L+4.2-hw*.78;tx=lim>0?clamp(tx,-lim,lim):0;   // pans far enough to show the goal, never past the end wall
  const near=lim>0?clamp((Math.abs(tx)-lim*.45)/(lim*.5),0,1):0;d*=1+.18*near;const hh2=d*TH;   // near an end: pull back a little and lift the view so the whole goal mouth is on screen
  ty=hh*.18;ty+=(Math.max(ty,YB+GH+3-hh2)-ty)*near;
- const top=Math.max(ball.y,me?me.y:0);if(top>ty+hh2-3)ty=top-hh2+3;ty=Math.min(ty,H+1.5-hh2);
+ const top=Math.max(ball.y,me?me.y+1:0);if(top>ty+hh2-4.5)ty=top-hh2+4.5;ty=Math.min(ty,H+2.5-hh2);
  
  return{tx,ty,d}}
 function updCam(dt){const g=G3,t=camTarget(),k=1-Math.exp(-dt*(S.phase==='menu'?1:5)),kd=1-Math.exp(-dt*2);
