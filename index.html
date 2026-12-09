@@ -96,7 +96,7 @@ const QS=new URLSearchParams(location.search),BOT=QS.has('bot');
 const LAYOUT=(()=>{try{const v=localStorage.getItem('od_layout');return v==='short'||v==='low'?'short':'high'}catch(e){return 'high'}})(),HIGH=LAYOUT==='high';   // default HIGHSTACK
 const L=HIGH?33:31,H=HIGH?22:21,RT=5.5,RB=1.7,YB=HIGH?4.6:2.3,GH=9.4,GD=3.8,BR=1.35;   // SHORTSTACK = compact field, goal mouth raised on a wall; HIGHSTACK = longer field, goal set higher still   // half length, height, top-corner radius, goal ramp radius, goal floor height, goal mouth height, goal depth, ball radius
 const GRAV=9.46,BGRAV=9.46;   // Rocket League's own numbers scaled to our ball (1 unit = 68.7uu): gravity 650uu/s²
-const CH=1.2,CV=0.5;                  // car half length / half height (wheels included)
+const CS=.75,CH=1.2*CS,CV=0.5*CS;      // car half length / half height (wheels included); CS shrinks the car to Rocket League's car-to-ball size
 const MAXDRIVE=20.5,MAXBOOST=33.5,ACC=23.3,BRAKE=51,COAST=7.6,BOOSTACC=14.4,BOOSTAIR=15.4;   // RL: 1410 / 2300 max speed, 1600 throttle, 3500 brake, 525 coast, 991.7 / 1058.3 boost
 const JUMP=4.25,JUMPHOLD=21.2,DJ=4.25,FLIP=7.3,FLIPWIN=999;   // RL: 291.7 jump, +1458 while held (0.2s), 291.7 second jump, 500 dodge   // like Sideswipe: no time limit on your second jump / flip
 const STEP=1/120, MATCH=120;
@@ -277,6 +277,8 @@ function carBall0(c){
  const fac=rel<7.28?.65:rel<33.5?.65-.1*(rel-7.28)/26.2:.55-.25*(rel-33.5)/33.5;   // ...the kick comes from Psyonix's extra hit impulse (forward part x0.65, vertical x0.35, factor .65 -> .55 -> .30)
  const rs=Math.min(rel,34),extra=rel*fac;
  ball.vx+=ex*extra;ball.vy+=ey*extra;
+ {const o=cars.find(q=>q!==c);if(o&&o.lastHitT!==undefined&&S.t-o.lastHitT<.12&&sgn(ball.x-c.x)!==sgn(ball.x-o.x)){const sp=Math.min(hyp(ball.vx,ball.vy),30);ball.vx=ball.vx*.3+(rnd()-.5)*3;ball.vy=Math.max(ball.vy,0)*.3+sp*.8+4}}   // 50/50: squeezed between two cars, the ball pops up instead of rocketing off
+ c.lastHitT=S.t;
  {const back=lx*c.dir<-HX*.55,sh=c.flipT>0&&rs>8?'red':(back&&rs>9?'gold':null);   // shot types: timed flip = red critical hit, back of the car = gold shot
   if(sh){ball.shot=sh;ball.shotT=S.t;if(sh==='gold'){ball.vx+=ex*2;ball.vy+=ey*2}if(human(c))banner(sh==='red'?'CRITICAL HIT':'GOLD SHOT','',sh==='red'?'#ff4d5e':'#ffc23a',.8,true)}else if(rs>6)ball.shot=null}
  c.hitCd=.06;
@@ -293,7 +295,7 @@ let goingInto=0;
 function ballWasGoing(side){return goingInto===side}
 function flagSave(c,pw){const big=pw>14;banner(big?'EPIC SAVE':'SAVE','',TC[c.team],1.1,true);c.stats.saves++}
 function carCar(){if(TUT.on)return;
- const a=cars[0],b=cars[1],dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy),m=2.3;
+ const a=cars[0],b=cars[1],dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy),m=2.3*CS;
  if(d>=m||d<1e-4)return;const nx=dx/d,ny=dy/d,pen=(m-d)/2;a.x-=nx*pen;a.y-=ny*pen;b.x+=nx*pen;b.y+=ny*pen;
  const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vn>1.5)return;
  const j=Math.max(-1.6*vn/2,2.8);a.vx-=nx*j;a.vy-=ny*j;b.vx+=nx*j;b.vy+=ny*j;a.bumpT=b.bumpT=.35;   // always push apart with some speed
@@ -390,12 +392,12 @@ function cpuInput(c,dt){
 const JTAB=[0,1].map(dj=>{const out=[];let y=0,v=JUMP,t=0,dd=false;const h=1/240;while(t<3){if(t<.2)v+=JUMPHOLD*h;v-=GRAV*h;if(dj&&!dd&&t>=.25){v+=DJ;dd=true}y+=v*h;t+=h;out.push([t,y]);if(v<0&&(!dj||dd))break}return out});   // how high a held jump (or jump + double jump) gets you, and when
 const JMAX=[JTAB[0][JTAB[0].length-1][1],JTAB[1][JTAB[1].length-1][1]];
 function tReach(h,dj){for(const [t,y] of JTAB[dj?1:0])if(y>=h)return t;return null}
-const riseFor=y=>Math.max(0,y-BR-.8);   // how far my car has to rise for its roof to meet a ball at height y
+const riseFor=y=>Math.max(0,y-BR-CV*1.6);   // how far my car has to rise for its roof to meet a ball at height y
 function norm2(x,y){const l=hyp(x,y)||1;return{x:x/l,y:y/l}}
 function aimPoint(c,A,k){return{x:ball.x+ball.vx*k-A*(BR*.6),y:ball.y+ball.vy*k-.25}}
 function plan(c,A){
  const ai=c.ai,post=-A*(L-6);
- if(!ball.touch&&Math.abs(ball.x)<.1&&Math.abs(ball.vx)<.5){if(ai.mode!=='kick')ai.kd=4.4+rnd()*1.6;ai.mode='kick';ai.tx=ball.x-A*1.5;ai.tt=.1;ai.tp=null;return}
+ if(!ball.touch&&Math.abs(ball.x)<.1&&Math.abs(ball.vx)<.5){if(ai.mode!=="kick")ai.kd=4.7+rnd()*.5;ai.mode='kick';ai.tx=ball.x-A*1.5;ai.tt=.1;ai.tp=null;return}
  if(ai.mode==='block'||ai.mode==='hop')ai.mode='';
  const errX=(rnd()-.5)*D.err;
  const spd=c.boost>15?27:18;
@@ -675,7 +677,7 @@ function initGfx(){
  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(FOV,1,.5,900);
  G3={r,sc,cam,post,cx:0,cy:8,cd:60,world:null,pmrem:new THREE.PMREMGenerator(r),q:1,slow:0};
  // cars, ball and particles live for the whole session; arenas are swapped around them
- G3.carMeshes=cars.map(c=>buildCar(c.team));G3.carMeshes.forEach(m=>sc.add(m.root));
+ G3.carMeshes=cars.map(c=>buildCar(c.team));G3.carMeshes.forEach(m=>m.root.scale.setScalar(CS));G3.carMeshes.forEach(m=>sc.add(m.root));
  buildBall();buildParticles();
  buildArena(arenaKey==='random'?pickRandom():arenaKey);
 }
@@ -1112,12 +1114,12 @@ function render(dt){
  const c2=ctx;c2.setTransform(DPR,0,0,DPR,0,0);c2.clearRect(0,0,W,Hs);
  if(S.flash>0){c2.fillStyle=`rgba(255,255,255,${S.flash*.35})`;c2.fillRect(0,0,W,Hs);S.flash=Math.max(0,S.flash-dt*2.5)}
  if(g&&S.phase!=='menu'){
-  cars.forEach(c=>{if(TUT.on&&c!==cars[0])return;const p=toScreen(ipx(c,'x'),ipx(c,'y')+1.55+(c===cars[0]&&!BOT?(c.bA||0)*.95:0),0);if(!p.ok)return;const t=BOT?(c.team?'CPU B':'CPU A'):(c.team?'CPU':'YOU');
+  cars.forEach(c=>{if(TUT.on&&c!==cars[0])return;const p=toScreen(ipx(c,'x'),ipx(c,'y')+1.25+(c===cars[0]&&!BOT?(c.bA||0)*.95:0),0);if(!p.ok)return;const t=BOT?(c.team?'CPU B':'CPU A'):(c.team?'CPU':'YOU');
    c2.font='800 12px system-ui,sans-serif';const w=c2.measureText(t).width+14;c2.fillStyle=TC[c.team];c2.globalAlpha=.92;rr(c2,p.x-w/2,p.y-10,w,19,3);c2.fill();c2.globalAlpha=1;c2.fillStyle='#fff';c2.textAlign='center';c2.textBaseline='middle';c2.fillText(t,p.x,p.y)});
   // boost ring sitting just above your car: only while boosting and for a second after, no number
   if(!BOT){const me=cars[0];me.bLast=me.boosting?0:(me.bLast===undefined?9:me.bLast+dt);const want=me.boosting||me.bLast<1?1:0;
    me.bA=(me.bA||0)+(want-(me.bA||0))*Math.min(1,dt*(want?14:6));
-   if(me.bA>.02&&S.phase!=='goal'&&!TUT.intro){const p=toScreen(ipx(me,'x'),ipx(me,'y')+1.6,0);if(p.ok){const f=me.boost/100,low=me.boost<20,R=11;
+   if(me.bA>.02&&S.phase!=='goal'&&!TUT.intro){const p=toScreen(ipx(me,'x'),ipx(me,'y')+1.25,0);if(p.ok){const f=me.boost/100,low=me.boost<20,R=11;
     c2.save();c2.globalAlpha=me.bA;c2.translate(p.x,p.y);c2.scale(.8+.2*me.bA,.8+.2*me.bA);
     c2.lineWidth=4.5;c2.strokeStyle='rgba(6,8,18,.75)';c2.beginPath();c2.arc(0,0,R,0,7);c2.stroke();
     if(f>0){c2.strokeStyle=low?'#ff5260':'#ffb12a';c2.lineCap='round';c2.lineWidth=3.2;c2.beginPath();c2.arc(0,0,R,-Math.PI/2,-Math.PI/2+Math.PI*2*f);c2.stroke()}
