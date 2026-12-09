@@ -210,11 +210,12 @@ function carStep(c,dt){
  if(inp.jump&&c.jumped&&c.holdT<.2&&c.jt<.22){c.holdT+=dt;c.vx+=U.x*JUMPHOLD*dt;c.vy+=U.y*JUMPHOLD*dt}
  if(c.flipT>0){c.flipT-=dt;c.th+=c.flipSpin*dt;if(c.flipT<=0)c.w=c.flipSpin*.15}
  else{const sm=hyp(inp.sx,inp.sy);   // Sideswipe-style air control: the nose turns to point where the stick points
-  if(sm>.35){const nose=c.th+(c.dir<0?Math.PI:0),err=wrap(Math.atan2(inp.sy,inp.sx)-nose),tw=clamp(err*10,-5.5,5.5)*Math.min(1,sm*1.4);c.w+=(tw-c.w)*Math.min(1,dt*15)}
+  if(sm>.35){const nose=c.th+(c.dir<0?Math.PI:0),err=wrap(Math.atan2(inp.sy,inp.sx)-nose),tw=clamp(err*15,-10,10)*Math.min(1,sm*1.4);c.w+=(tw-c.w)*Math.min(1,dt*20)}   // free, snappy: the car swings round to wherever you point, any way, as far as you like
+  else if(c.rollT<=0&&c.vy<0&&c.y<4.5&&c.jt>.3){const tw=clamp(wrap(-c.th)*6,-7,7);c.w+=(tw-c.w)*Math.min(1,dt*6)}   // hands off and dropping toward the floor: the car turns itself wheels-down to land
   else c.w*=1-Math.min(1,dt*1.3);c.th+=c.w*dt}
  if(jp&&c.canFlip&&(c.jt<FLIPWIN||!c.jumped)){
   c.canFlip=false;const sm=hyp(inp.sx,inp.sy);
-  if(sm>.4&&!(inp.sy/sm>.75)){const dx=inp.sx/sm,dy=inp.sy/sm;
+  if(sm>.4){const dx=inp.sx/sm,dy=inp.sy/sm;   // flip toward wherever the stick points: forward, back, up (backflip), down (front flip), diagonals; neutral stick = double jump
    const fk=1+.9*Math.min(1,hyp(c.vx,c.vy)/MAXBOOST)*Math.max(0,dx*sgn(c.vx||dx));c.vy=c.vy*.25;c.vx+=dx*FLIP*fk;c.vy+=dy*FLIP*.75;c.flipT=.65;
    c.flipSpin=(Math.abs(dx)>.25?-sgn(dx):(dy<0?-c.dir:c.dir))*2*Math.PI/.65;sfx.flip();dust(c,10);c.flipN=(c.flipN||0)+1}
   else{c.vx+=U.x*DJ;c.vy+=U.y*DJ;sfx.jump();djFx(c);c.djN=(c.djN||0)+1;c.djT=.42}
@@ -232,8 +233,8 @@ function carStep(c,dt){
   const up=U.x*nx+U.y*ny;c.contactT+=dt;
   if(up>.55&&c.flipT<=0){land(c,nx,ny);return}
   const cr=U.x*ny-U.y*nx;
-  if(jp&&up<-.3){c.vx+=nx*6;c.vy+=ny*6;c.w=(cr>=0?1:-1)*9;c.flipT=0}
-  else if(up>-.55||c.contactT>.5){c.w+=(cr>=0?1:-1)*Math.max(Math.abs(cr),.35)*30*dt;c.flipT=0}
+  if(c.contactT>.18||jp&&up<-.3){c.vx+=nx*5.5;c.vy+=ny*5.5;c.w=(cr>=0?1:-1)*10;c.flipT=0;c.contactT=-.35}   // auto-flip: stuck on the roof or side, the car pops up and rolls back onto its wheels
+  else if(up>-.55){c.w+=(cr>=0?1:-1)*Math.max(Math.abs(cr),.35)*30*dt;c.flipT=0}
  }else c.contactT=0;
 }
 function standPose(c){const a=(c.stand||0)*c.dir;if(!a)return{x:c.x,y:c.y,th:c.th};const {X,U}=carAxes(c),px=-c.dir*CH*.72,py=-CV*.8;   // pivot on the rear wheel
@@ -277,9 +278,10 @@ function carBall0(c){
  const fac=rel<7.28?.65:rel<33.5?.65-.1*(rel-7.28)/26.2:.55-.25*(rel-33.5)/33.5;   // ...the kick comes from Psyonix's extra hit impulse (forward part x0.65, vertical x0.35, factor .65 -> .55 -> .30)
  const rs=Math.min(rel,34),extra=rel*fac;
  ball.vx+=ex*extra;ball.vy+=ey*extra;
- {const o=cars.find(q=>q!==c);if(o&&o.lastHitT!==undefined&&S.t-o.lastHitT<.12&&sgn(ball.x-c.x)!==sgn(ball.x-o.x)){const sp=Math.min(hyp(ball.vx,ball.vy),30);ball.vx=ball.vx*.3+(rnd()-.5)*3;ball.vy=Math.max(ball.vy,0)*.3+sp*.8+4}}   // 50/50: squeezed between two cars, the ball pops up instead of rocketing off
+ {const o=cars.find(q=>q!==c);if(o&&o.lastHitT!==undefined&&S.t-o.lastHitT<.12&&sgn(ball.x-c.x)!==sgn(ball.x-o.x)){const sp=Math.min(hyp(ball.vx,ball.vy),30);const so=hyp(o.vx,o.vy),sc=hyp(c.vx,c.vy);ball.vx=clamp((sc-so)*sgn(ball.x-o.x)*.25,-6,6)+(rnd()-.5)*4;ball.vy=Math.max(ball.vy,0)*.3+sp*.8+4}}   // 50/50: squeezed between two cars, the ball pops up instead of rocketing off
  c.lastHitT=S.t;
- {const back=lx*c.dir<-HX*.55,sh=c.flipT>0&&rs>8?'red':(back&&rs>9?'gold':null);   // shot types: timed flip = red critical hit, back of the car = gold shot
+ {const front=lx*c.dir>HX*.55&&Math.abs(ly)<HY*1.6,back=lx*c.dir<-HX*.7,spin=Math.abs(c.flipT>0?c.flipSpin:c.w),sh=c.flipT>.4&&c.flipT<.62&&front&&rs>15?'red':(back&&!c.ground&&spin>4&&rs>15?'gold':null);   // earned only: red = the nose meets the ball in the first instant of a flip (perfect timing), gold = whipping the back of the car into it mid-spin
+  if(sh==='red'){ball.vx*=1.15;ball.vy*=1.15}   // shot types: timed flip = red critical hit, back of the car = gold shot
   if(sh){ball.shot=sh;ball.shotT=S.t;if(sh==='gold'){ball.vx+=ex*2;ball.vy+=ey*2}if(human(c))banner(sh==='red'?'CRITICAL HIT':'GOLD SHOT','',sh==='red'?'#ff4d5e':'#ffc23a',.8,true)}else if(rs>6)ball.shot=null}
  c.hitCd=.06;
  if(!c.ground&&ly<-HY*.3&&Math.abs(lx)<HX){if(!c.canFlip&&human(c))banner('FLIP RESET','','#7ff7d4',.7,true);c.canFlip=true;c.jt=0;c.jumped=false;c.boost=Math.min(100,c.boost+35)}   // wheels on the ball: flip + boost reset
