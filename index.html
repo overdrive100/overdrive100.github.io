@@ -167,7 +167,7 @@ function carAxes(c){const cs=Math.cos(c.th),sn=Math.sin(c.th);return{X:{x:cs,y:s
 const PTS=[[CH,CV],[-CH,CV],[CH,-CV],[-CH,-CV],[0,-CV],[0,CV],[CH,0],[-CH,0]];
 function carStep(c,dt){
  const inp=c.inp,jp=inp.jump&&!c.prevJump;c.prevJump=inp.jump;
- c.hitCd=Math.max(0,c.hitCd-dt);c.jbuf=Math.max(0,(c.jbuf||0)-dt);if(jp&&!c.ground&&!(c.canFlip&&c.jt<FLIPWIN))c.jbuf=.15;c.over=Math.max(0,(c.over||0)-dt*7);c.liftT=Math.max(0,(c.liftT||0)-dt);c.turnT=Math.max(0,c.turnT-dt);c.bumpT=Math.max(0,(c.bumpT||0)-dt);c.djT=Math.max(0,(c.djT||0)-dt);
+ c.hitCd=Math.max(0,c.hitCd-dt);c.rollT=Math.max(0,(c.rollT||0)-dt);c.tipT=Math.max(0,(c.tipT||0)-dt);c.touchT=Math.max(0,(c.touchT||0)-dt);c.jbuf=Math.max(0,(c.jbuf||0)-dt);if(jp&&!c.ground&&!(c.canFlip&&c.jt<FLIPWIN))c.jbuf=.15;c.over=Math.max(0,(c.over||0)-dt*7);c.liftT=Math.max(0,(c.liftT||0)-dt);c.turnT=Math.max(0,c.turnT-dt);c.bumpT=Math.max(0,(c.bumpT||0)-dt);c.djT=Math.max(0,(c.djT||0)-dt);
  if(c.boost<=0)c.bEmpty=true;if(c.bEmpty&&(!inp.boost||c.boost>=25))c.bEmpty=false;   // ran dry: boost stays off until you let go of it (or it's refilled a fair bit) - no endless sputtering at 0
  c.boosting=inp.boost&&c.boost>0&&!c.bEmpty&&S.phase==='play';
  if(c.boosting)c.boost=Math.max(0,c.boost-34*dt);else if(c.ground&&!(c.bEmpty&&inp.boost))c.boost=Math.min(100,c.boost+30*dt);   // boost only refills while your wheels are on a surface (or the ball)
@@ -221,13 +221,11 @@ function carStep(c,dt){
  }
  // ---- air ----
  if(c.hop){c.hop=0;c.hopV=0}
- c.jt+=dt;c.vy-=GRAV*dt;c.rollT=Math.max(0,(c.rollT||0)-dt);
+ c.jt+=dt;c.vy-=GRAV*dt;
  if(inp.roll&&c.rollT<=0&&c.flipT<=0){c.th+=Math.PI;c.dir*=-1;c.rollT=.28;sfx.flip()}   // air roll: half barrel roll, so you face the other way
  if(inp.jump&&c.jumped&&c.holdT<.2&&c.jt<.22){c.holdT+=dt;c.vx+=U.x*JUMPHOLD*dt;c.vy+=U.y*JUMPHOLD*dt}
  if(c.flipT>0){c.flipT-=dt;c.th+=c.flipSpin*dt;if(c.flipT<=0)c.w=c.flipSpin*.15}
  else{let sm=hyp(inp.sx,inp.sy);{const sv=hyp(c.vx,c.vy);if(!(sv>4&&(c.vx*F.x+c.vy*F.y)/sv>.85))c.keepT=Math.max(0,(c.keepT||0)-dt)}if(c.keepT>0&&hyp(inp.sx-c.keepX,inp.sy-c.keepY)<.35)sm=0;else c.keepT=0;   // Sideswipe-style air control: the nose turns to point where the stick points
-  c.tipT=Math.max(0,(c.tipT||0)-dt);
-  c.touchT=Math.max(0,(c.touchT||0)-dt);
   if(sm>.35&&!(c.tipT>0)&&!(c.touchT>0)){const nose=c.th+(c.dir<0?Math.PI:0),err=wrap(Math.atan2(inp.sy,inp.sx)-nose),tw=clamp(err*13,-9.5,9.5)*Math.min(1,sm*1.4)*(c.jumped?Math.min(1,.25+c.jt/.15):1);c.w+=(tw-c.w)*Math.min(1,dt*14)}   // free, snappy: the car swings round to wherever you point, any way, as far as you like
   else c.w*=1-Math.min(1,dt*1.3);c.th+=c.w*dt}
  if(jp&&c.canFlip&&(c.jt<FLIPWIN||!c.jumped)){
