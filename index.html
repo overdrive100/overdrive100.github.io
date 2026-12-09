@@ -86,8 +86,9 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
 .fld::placeholder{color:#ffffff59;font-weight:700}
 #auth .go{width:100%;height:46px;font-size:19px;margin-top:4px}
 #auth .err{min-height:17px;font-size:12px;font-weight:700;color:#ff7a7a;margin:2px 0 4px}
-#auth .swap{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--dim);background:none;border:0;padding:6px 0}
-#auth .swap b{color:#fff;border-bottom:2px solid var(--volt);padding-bottom:1px;margin-left:4px}
+#auth .swap{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin-top:8px;background:#0b1022d9;box-shadow:inset 0 0 0 2px #ffffff40;color:#ffffffb0;font-size:12px;font-weight:800;font-style:normal;letter-spacing:.5px;text-transform:none}
+#auth .swap:hover{box-shadow:inset 0 0 0 2px var(--volt);color:#fff}
+#auth .swap b{color:var(--volt);font-size:15px;font-weight:900;font-style:italic;letter-spacing:.8px}
 #auth .off{display:none;font-size:12px;color:var(--dim);background:none;border:0;padding:6px 0;text-decoration:underline}
 /* home */
 .plate{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));display:flex;align-items:center;gap:10px;padding:6px 22px 6px 8px;background:linear-gradient(90deg,#0b1022f2,#0b1022b0);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);border-left:3px solid var(--volt)}
@@ -244,9 +245,9 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
   <input class="fld" id="aP" type="password" maxlength="64" placeholder="PASSWORD" autocomplete="new-password">
   <div class="err" id="aE"></div>
   <button class="slab volt go" id="aGo">SIGN UP</button>
+  <button class="slab swap" id="aSw">Already have an account?<b>LOG IN INSTEAD</b></button>
   <button class="off" id="aOff">Play offline instead</button>
  </div>
- <button class="swap" id="aSw">Already have an account?<b>LOG IN INSTEAD</b></button>
 </div>
 <div class="scr" id="home"><div class="shade-l" style="background:linear-gradient(90deg,#04050cd0 0%,#04050c70 26%,#04050c00 45%)"></div><div class="shade-b"></div>
  <div class="plate"><div id="hEm"></div><div><div class="nm" id="hN">DRIVER</div><div class="rk" id="hR">UNRANKED</div><div class="bar"><i id="hB" style="width:0"></i></div></div></div>
@@ -1495,8 +1496,10 @@ const stick={x:0,z:0,y:0},btn={jump:false,boost:false};
 let rollTap=false,lastFlick=-9,stickOut=false;
 function stickEdge(m){const now=performance.now()/1000;if(m>.7&&!stickOut){stickOut=true;if(now-lastFlick<.3)rollTap=true;lastFlick=now}else if(m<.3)stickOut=false}
 const KM={KeyE:'roll',KeyQ:'roll',KeyA:'a',KeyD:'d',KeyW:'w',KeyS:'s',ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',ArrowDown:'s',Space:'jump',KeyK:'jump',ShiftLeft:'boost',ShiftRight:'boost',KeyJ:'boost'};
-addEventListener('keydown',e=>{au();const k=KM[e.code];if(k){keys[k]=true;e.preventDefault()}});
-addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false});
+const typing=e=>{const t=e.target;return !!t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)};   // typing a name or code: the letters are not driving keys
+addEventListener('keydown',e=>{if(typing(e))return;au();const k=KM[e.code];if(k){keys[k]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{if(typing(e))return;const k=KM[e.code];if(k)keys[k]=false});
+addEventListener('focusin',e=>{if(typing(e)){for(const k in keys)keys[k]=false}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;btn.jump=btn.boost=false});
 function bind(id,k){const el=document.getElementById(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();au();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');btn[k]=true});
