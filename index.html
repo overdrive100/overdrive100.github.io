@@ -74,7 +74,7 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
 .slab.dark{background:#ffffff14;color:#fff}
 .slab.dark:hover{background:#ffffff22}
 .slab:disabled{opacity:.4;pointer-events:none}
-.back{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));height:34px;padding:0 18px 0 14px;font-size:13px}
+.back{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));height:40px;padding:0 22px 0 16px;font-size:16px;background:#fff!important;color:#0b0f1f!important}
 .ttl{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:24px;font-weight:900;font-style:italic;letter-spacing:1px;white-space:nowrap}
 /* auth */
 #auth .box{position:absolute;left:calc(26px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:min(330px,calc(100vw - 52px))}
@@ -240,7 +240,7 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
 <div class="scr" id="auth"><div class="shade-l"></div>
  <div class="box">
   <div class="logo">OVER<i>DRIVE</i></div>
-  <h2 id="aH">CREATE YOUR DRIVER</h2><div class="sub" id="aS">Pick a name. It's yours for ranked, lobbies and the leaderboard.</div>
+  <h2 id="aH">CREATE YOUR DRIVER</h2><div class="sub" id="aS"></div>
   <input class="fld" id="aN" maxlength="16" placeholder="USERNAME" autocomplete="username" autocapitalize="off" spellcheck="false">
   <input class="fld" id="aP" type="password" maxlength="64" placeholder="PASSWORD" autocomplete="new-password">
   <div class="err" id="aE"></div>
@@ -252,10 +252,10 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
 <div class="scr" id="home"><div class="shade-l" style="background:linear-gradient(90deg,#04050cd0 0%,#04050c70 26%,#04050c00 45%)"></div><div class="shade-b"></div>
  <div class="plate"><div id="hEm"></div><div><div class="nm" id="hN">DRIVER</div><div class="rk" id="hR">UNRANKED</div><div class="bar"><i id="hB" style="width:0"></i></div></div></div>
  <div class="nav">
-  <button id="nTrain">FREEPLAY</button>
   <button id="nRanks">RANKS</button>
   <button id="nTut">TUTORIAL</button>
   <button disabled style="opacity:.55;cursor:default">GARAGE <em>SOON</em></button>
+  <button disabled style="opacity:.55;cursor:default">ITEM SHOP <em>SOON</em></button>
  </div>
  <div class="tr"><button class="ico" id="nSet" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
  <div class="playbox" id="pBox">
@@ -265,19 +265,19 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
  <div id="qcard" style="display:none"><div class="t">SEARCHING <b id="qT">0:00</b></div><div class="m" id="qM">RANKED DOUBLES</div><div class="sweep"><i></i></div><button class="slab dark" id="qX">CANCEL</button></div>
 </div>
 <div class="scr" id="modes"><div class="shade-f"></div>
- <button class="slab dark back" data-back>‹ BACK</button><div class="ttl">SELECT MODE</div>
+ <button class="slab dark back" data-back>← BACK</button><div class="ttl">SELECT MODE</div>
  <div class="cards">
   <button class="mc big" data-m="q2"><div class="art" style="background:linear-gradient(160deg,#2f8cff38,#0d1328 55%),repeating-linear-gradient(115deg,#ffffff07 0 2px,#0000 2px 14px)"></div><div class="num">2V2</div>
-   <div class="in"><span class="tag2">RANKED</span><h3>DOUBLES</h3><p>The main event. Two a side.</p><div class="rr" id="mR2"></div></div></button>
+   <div class="in"><span class="tag2">RANKED</span><h3>DOUBLES</h3><div class="rr" id="mR2"></div></div></button>
   <button class="mc" data-m="q1"><div class="art" style="background:linear-gradient(160deg,#ff8a1f30,#0d1328 55%),repeating-linear-gradient(115deg,#ffffff07 0 2px,#0000 2px 14px)"></div><div class="num">1V1</div>
-   <div class="in"><span class="tag2">RANKED</span><h3>DUEL</h3><p>Just you. No excuses.</p><div class="rr" id="mR1"></div></div></button>
+   <div class="in"><span class="tag2">RANKED</span><h3>DUEL</h3><div class="rr" id="mR1"></div></div></button>
   <button class="mc" data-m="pv"><div class="art" style="background:linear-gradient(160deg,#e4ff3a22,#0d1328 55%),repeating-linear-gradient(115deg,#ffffff07 0 2px,#0000 2px 14px)"></div><div class="num">#</div>
-   <div class="in"><span class="tag2 g">FRIENDS</span><h3>PRIVATE</h3><p>Host a lobby, share the code. You pick the arena.</p></div></button>
+   <div class="in"><span class="tag2 g">FRIENDS</span><h3>PRIVATE</h3></div></button>
  </div>
  <div class="sub2"><button class="slab dark" data-m="off">OFFLINE VS CPU</button></div>
 </div>
 <div class="scr" id="priv"><div class="shade-f"></div>
- <button class="slab dark back" data-back="modes">‹ BACK</button><div class="ttl">PRIVATE MATCH</div>
+ <button class="slab dark back" data-back="modes">← BACK</button><div class="ttl">PRIVATE MATCH</div>
  <div class="pnl">
   <div class="k">HOST A LOBBY</div>
   <div class="chips" id="pvSz"><button data-n="1">1V1</button><button data-n="2" class="sel">2V2</button></div>
@@ -287,7 +287,7 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
  </div>
 </div>
 <div class="scr" id="menu"><div class="shade-f"></div>
- <button class="slab dark back" data-back="modes">‹ BACK</button><div class="ttl">OFFLINE VS CPU</div>
+ <button class="slab dark back" data-back="modes">← BACK</button><div class="ttl">OFFLINE VS CPU</div>
  <div class="pnl">
   <div class="k">TEAMS</div><div class="chips" id="offSz"><button data-n="1" class="sel">1V1</button><button data-n="2">2V2</button></div>
   <div class="k">ARENA</div><div class="chips" id="arenas"><button data-a="stadium">SUMMIT</button><button data-a="starfall">STARFALL</button><button data-a="wildwood">WILDWOOD</button><button data-a="random">RANDOM</button></div>
@@ -319,12 +319,12 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
  </div>
 </div>
 <div class="scr" id="ranks"><div class="shade-f"></div>
- <button class="slab dark back" data-back>‹ BACK</button><div class="ttl">RANKS</div>
+ <button class="slab dark back" data-back>← BACK</button><div class="ttl">RANKS</div>
  <div class="wrap"><div class="ladder" id="rkL"></div>
   <div class="board"><div class="chips" id="rkTab"><button data-m="2" class="sel">DOUBLES</button><button data-m="1">DUEL</button></div><ol id="rkB"></ol></div></div>
 </div>
 <div class="scr" id="sets"><div class="shade-f"></div>
- <button class="slab dark back" data-back>‹ BACK</button><div class="ttl">SETTINGS</div>
+ <button class="slab dark back" data-back>← BACK</button><div class="ttl">SETTINGS</div>
  <div class="pnl">
   <div class="k">SIGNED IN AS</div><div style="font-size:20px;font-weight:900;font-style:italic;margin:3px 0 12px" id="sN">-</div>
   <div class="k">OFFLINE FIELD</div><div class="chips" id="sLay"><button data-l="high">HIGHSTACK</button><button data-l="short">SHORTSTACK</button></div>
@@ -347,7 +347,8 @@ const MAXDRIVE=20.5,MAXBOOST=33.5,ACC=23.3,BRAKE=51,COAST=7.6,BOOSTACC=18.5,BOOS
 const JUMP=5.6,JUMPHOLD=13.5,DJ=4.6,FLIP=8.6,FLIPWIN=999,GS=1.1;   // Sideswipe-snappy: same full-jump height as RL but more of it comes instantly, so a tap pops; stronger dodges; GS runs the whole game 10% faster than real RL   // RL: 291.7 jump, +1458 while held (0.2s), 291.7 second jump, 500 dodge   // like Sideswipe: no time limit on your second jump / flip
 const STEP=1/120, MATCH=120;
 const TC=['#2f8cff','#ff8a1f'],TC2=['#1550c8','#d4520e'],TCL=['#bfe0ff','#ffd9b0'];   // blue defends the left goal, orange the right
-const DIFF={rookie:{react:.28,flip:.35,aerial:0,boost:.5,err:1.6,jump:.55},pro:{react:.14,flip:.7,aerial:.5,boost:.85,err:.8,jump:.85},allstar:{react:.07,flip:.92,aerial:.9,boost:1,err:.35,jump:1}};
+const DIFF={rookie:{react:.28,flip:.35,aerial:0,boost:.5,err:1.6,jump:.55},pro:{react:.14,flip:.7,aerial:.5,boost:.85,err:.8,jump:.85},allstar:{react:.08,flip:.95,aerial:.85,aSlack:1.2,boost:1,err:.6,jump:1,hitOff:.5,tt:1},
+ elite:{react:.05,flip:1,aerial:.9,aSlack:1.2,boost:1,err:.45,jump:1,hitOff:.5,tt:1,pflip:.5,pflipT:.25}};   // elite: power-flip shots into rolling balls, guided aerials, reads its real reach time
 let diff='pro',D=DIFF.pro;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,rnd=Math.random,sgn=v=>v<0?-1:1;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -615,11 +616,16 @@ function cpuInput(c,dt){
  if(!c.ground){
   ai.jt+=dt;
   const dxb=ball.x-c.x,dyb=ball.y-c.y,db=hyp(dxb,dyb);
-  if(ai.mode==='aerial'&&db<14&&c.flipT<=0){
-   const tgt=aimPoint(c,A,.25);const phi=Math.atan2(tgt.y-c.y,tgt.x-c.x);
-   const fa=c.th+(c.dir<0?Math.PI:0),err=wrap(phi-fa);
-   inp.sx=Math.cos(phi);inp.sy=Math.sin(phi);inp.boost=Math.abs(err)<.7&&c.boost>0;
-   inp.jump=ai.jt<.2||(ai.jt>.28&&ai.jt<.34);if(ai.jt>.26&&ai.jt<.36){inp.sx=0;inp.sy=0}
+  if(ai.mode==='aerial'&&c.flipT<=0){
+   // fly to where the ball WILL be when I get there: the acceleration that closes the gap in the time left, plus what gravity takes away
+   const T=clamp((ai.tAt||S.t+.5)-S.t,.12,2.5),q=PRED[clamp(Math.round(T*60)-1,0,PRED.length-1)];
+   const gx=A*(L+1)-q.x,gy=YB+GH*.5-q.y,gl=hyp(gx,gy)||1,att=Math.abs(q.x-A*L)<24,ox=att?gx/gl:A,oy=att?gy/gl:.1;   // touch the side of the ball facing away from where it should go
+   const tx=q.x-ox*BR*.75,ty=q.y-oy*BR*.75;
+   let ax=2*(tx-c.x-c.vx*T)/(T*T),ay=2*(ty-c.y-c.vy*T)/(T*T)+GRAV;const al=hyp(ax,ay);
+   const phi=Math.atan2(ay,ax),fa=c.th+(c.dir<0?Math.PI:0),err=wrap(phi-fa);
+   inp.sx=Math.cos(phi);inp.sy=Math.sin(phi);inp.boost=c.boost>0&&Math.abs(err)<.55&&al>BOOSTAIR*.35;
+   if(T<.15&&db>5)ai.tAt=S.t+.4;   // missed the window: keep chasing a little longer
+   const j1=D.fastA?.1:.2,j2=D.fastA?.14:.28;inp.jump=ai.jt<j1||(ai.jt>j2&&ai.jt<j2+.06);if(ai.jt>j2-.02&&ai.jt<j2+.08){inp.sx=0;inp.sy=0}   // fast aerial: second jump right after the first
    if(db<2.9&&c.canFlip&&rnd()<D.flip){inp.jump=!c.prevJump;const k=norm2(dxb+A*1.5,dyb);inp.sx=k.x;inp.sy=k.y}
    return;
   }
@@ -653,9 +659,10 @@ function cpuInput(c,dt){
  if(sgn(dx)===c.dir&&(want>MAXDRIVE-1||Math.abs(dx)>9||hurry&&Math.abs(dx)>3)&&rnd()<D.boost)inp.boost=c.boost>3;
  // jump timing
  const p=ai.tp;
- if(p&&ai.mode==='aerial'&&need<ai.jumpLead&&Math.abs(dx)<6){inp.jump=true;ai.jt=0;return}
+ if(p&&ai.mode==='aerial'&&need<ai.jumpLead&&Math.abs(dx)<10){inp.jump=true;ai.jt=0;return}
  if(p&&ai.mode==='hit'){const rh=riseFor(p.y),lead=rh>.15?(tReach(Math.min(rh,JMAX[0]*.95),false)||.9):.08;
-  if(need<lead&&Math.abs(c.x-p.x)<BR+CH+2.2&&rnd()<D.jump){inp.jump=true;ai.jt=0}}
+  if(need<lead&&Math.abs(c.x-p.x)<BR+CH+2.2&&rnd()<D.jump){inp.jump=true;ai.jt=0}
+  else if(D.pflip&&rh<=.15&&need<D.pflipT&&Math.abs(c.x-p.x)<BR+CH+3.5&&c.dir===A&&A*c.vx>8&&rnd()<D.pflip){inp.jump=true;ai.jt=0}}   // power shot: flip into a rolling ball
  if(ai.mode==='back'||ai.mode==='shadow'){const s2=sgn(dx);   // ball between me and my own goal: look ahead so I don't drive into it and knock it in
   if(sgn(ball.x-c.x)===s2&&s2===-A){const sp=c.vx+(inp.boost?6:0)*s2;
    for(let i=0;i<54;i+=2){const q=PRED[i],ta=(i+1)/60,cx=c.x+sp*ta;if(Math.abs(q.x-cx)<BR+CH+.35&&q.y-BR<1.7){
@@ -674,6 +681,10 @@ function tReach(h,dj){for(const [t,y] of JTAB[dj?1:0])if(y>=h)return t;return nu
 const riseFor=y=>Math.max(0,y-BR-CV*1.6);   // how far my car has to rise for its roof to meet a ball at height y
 function norm2(x,y){const l=hyp(x,y)||1;return{x:x/l,y:y/l}}
 function aimPoint(c,A,k){const bx=ball.x+ball.vx*k,by=ball.y+ball.vy*k,att=Math.abs(bx-A*L)<24,d=att?norm2(A*(L+1)-bx,YB+GH*.5-by):{x:A,y:.1};return{x:bx-d.x*BR*.7,y:by-d.y*BR*.7}}   // hit the side of the ball away from where it should go: up into the high goal when attacking
+// how long driving to x really takes from how I'm moving now (speed, accel falling off toward top speed, boost, braking if going the wrong way)
+function travelT(c,tx,turn){const d0=tx-c.x,s=sgn(d0)||1;let d=Math.abs(d0),v=c.vx*s,t=turn,b=c.boost;const h=.04;
+ while(d>0&&t<3){const bo=b>0;let a=v<0?BRAKE:ACC*Math.max(.02,1-.9*v/MAXDRIVE)+(bo?BOOSTACC:0);v=Math.min(v+a*h,bo?MAXBOOST:Math.max(v,MAXDRIVE));if(bo)b-=34*h;d-=Math.max(0,v)*h;t+=h}return t}
+const aerT=y=>.3+Math.sqrt(2*Math.max(0,y-2)/11);   // rough time to fly up to height y (jump, double jump, boost)
 function plan(c,A){
  const ai=c.ai,post=-A*(L-6);
  {const mate=cars.find(o=>o!==c&&o.team===c.team);if(mate&&Math.abs(mate.x-ball.x)<Math.abs(c.x-ball.x)-1.5&&-A*ball.x<L*.6){ai.mode='shadow';ai.tx=clamp(ball.x-A*13,-L+3,L-3);ai.tt=.8;ai.tp=null;return}}
@@ -687,13 +698,13 @@ function plan(c,A){
  for(let i=2;i<180;i+=2){
   const p=PRED[i],t=(i+1)/60;
   if(t>threat)break;
-  const tx=p.x-A*(BR+CH*.7);
+  const tx=p.x-A*(BR+CH*(D.hitOff||.7));
   if(A*(c.x-tx)>.6)continue;                 // I'd have to drive through the ball: no
   const turn=sgn(tx-c.x)!==c.dir&&Math.abs(tx-c.x)>1?.3:0;
-  const travel=Math.abs(tx-c.x)/spd+turn;
+  const travel=D.tt?travelT(c,tx,turn):Math.abs(tx-c.x)/spd+turn;
   const m=riseFor(p.y)<JMAX[0]*.95?'hit':(p.y<H-2.5&&D.aerial>0?'aerial':null);
   if(!m)continue;
-  const extra=m==='aerial'?(p.y/9)*(1.2-D.aerial*.5):(p.y>2.5?.25:0);
+  const extra=m==='aerial'?aerT(p.y)*(D.aSlack||1):(p.y>2.5?.25:0);
   if(travel+extra<=t){chosen=p;ci=t;mode=m;break}
  }
  const wrong=A*(c.x-ball.x)>-.5;              // ball is between me and my goal
@@ -704,7 +715,7 @@ function plan(c,A){
   if(threat<99||wrong||-A*ball.x>L*.35){      // danger: get back in goal
    ai.mode=Math.abs(c.x-post)<2.5?'goalie':'back';ai.tx=post;ai.tt=.3;ai.tp=null;return}
   const p=PRED[60];ai.mode='shadow';ai.tx=clamp(p.x-A*7,-L+3,L-3);ai.tt=1;ai.tp=null;return}
- ai.mode=mode;ai.tp=chosen;ai.tt=ci;ai.tx=chosen.x-A*(BR+CH*.7)+errX;ai.jumpLead=.35+Math.sqrt(2*Math.max(0,chosen.y-3)/5.5);
+ ai.mode=mode;ai.tp=chosen;ai.tt=ci;ai.tAt=S.t+ci;ai.tx=chosen.x-A*(BR+CH*(D.hitOff||.7))+errX;ai.jumpLead=aerT(chosen.y);
 }
 
 // ================= first-launch training: step-by-step walkthrough with on-screen hand hints =================
@@ -1597,17 +1608,16 @@ function netFrame(dt){
 
 // ================= ranks =================
 const PLACE=5;
-const TIERS=[['BRONZE','#e09a62','#7a3f1c'],['SILVER','#eef2f7','#7d8797'],['GOLD','#ffe066','#b67a0c'],['PLATINUM','#8ff5e4','#17867f'],['DIAMOND','#8ec5ff','#2a4fd0'],['CHAMPION','#e3a6ff','#7428c4'],['TITAN','#ff8b95','#9a1230'],['OVERDRIVE','#e4ff3a','#2f8cff']];
+const TIERS=[['BRONZE','#e09a62','#7a3f1c'],['SILVER','#eef2f7','#7d8797'],['GOLD','#ffe066','#b67a0c'],['PLATINUM','#8ff5e4','#17867f'],['DIAMOND','#8ec5ff','#2a4fd0'],['CHAMPION','#e3a6ff','#7428c4'],['OVERDRIVE','#e4ff3a','#2f8cff']];
 function rankOf(m,g){if(g<PLACE)return{t:-1,name:'UNRANKED',sub:'PLACEMENT '+g+'/'+PLACE,f:g/PLACE};
- const t=Math.min(7,Math.floor(m/300)),d=t<7?Math.floor((m%300)/100):0;
- return{t,d,name:TIERS[t][0]+(t<7?' '+['I','II','III'][d]:''),sub:m+' MMR',f:t<7?(m%100)/100:1}}
-// original emblem: a cut shield with one chevron per division; the top two tiers grow wings
+ const t=Math.min(6,Math.floor(m/100)),d=Math.min(4,Math.floor((m-t*100)/20));
+ return{t,d,name:TIERS[t][0]+' '+['I','II','III','IV','V'][d],sub:m+' MMR',f:d===4&&t===6?1:((m-t*100)%20)/20}}// original emblem: a cut shield with one chevron per division; the top two tiers grow wings
 function emblem(m,g,s){s=s||46;const r=rankOf(m,g),id='e'+Math.random().toString(36).slice(2,8);
  if(r.t<0)return`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><path d="M24 3l17 7v13c0 11-7.5 18.5-17 22C14.5 41.5 7 34 7 23V10z" fill="#ffffff0d" stroke="#ffffff55" stroke-width="2" stroke-dasharray="4 3"/><text x="24" y="30" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff99" font-family="system-ui">?</text></svg>`;
- const [_,a,b]=TIERS[r.t];let ch='';const n=r.t<7?r.d+1:3;
+ const [_,a,b]=TIERS[r.t];let ch='';const n=Math.min(3,1+Math.floor(r.t/2));
  for(let i=0;i<n;i++){const y=31-i*7+(n-1)*3.5;ch+=`<path d="M15 ${y}l9-6 9 6" fill="none" stroke="#0b0f1f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`}
- const wings=r.t>=6?`<path d="M7 14L1 10l2 9 4 3M41 14l6-4-2 9-4 3" fill="${a}" opacity=".9"/>`:'';
- const gem=r.t===7?`<circle cx="24" cy="12" r="3.2" fill="#fff"/>`:'';
+ const wings=r.t>=5?`<path d="M7 14L1 10l2 9 4 3M41 14l6-4-2 9-4 3" fill="${a}" opacity=".9"/>`:'';
+ const gem=r.t===6?`<circle cx="24" cy="12" r="3.2" fill="#fff"/>`:'';
  return`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${wings}
  <path d="M24 3l17 7v13c0 11-7.5 18.5-17 22C14.5 41.5 7 34 7 23V10z" fill="url(#${id})" stroke="#0b0f1f" stroke-width="2"/><path d="M24 6.5l14 5.8V23c0 9-6 15.3-14 18.6V6.5z" fill="#ffffff" opacity=".16"/>${ch}${gem}</svg>`}
 
@@ -1628,7 +1638,7 @@ function showcase(){NET.on=false;TUT.on=false;S.pause=false;setRoster([{team:0}]
 // ---- sign up / log in
 let aMode='signup';
 function setAuth(m){aMode=m;const su=m==='signup';$('aH').textContent=su?'CREATE YOUR DRIVER':'WELCOME BACK';
- $('aS').textContent=su?"Pick a name. It's yours for ranked, lobbies and the leaderboard.":'Log in to pick up your rank where you left it.';
+ 
  $('aGo').textContent=su?'SIGN UP':'LOG IN';$('aP').autocomplete=su?'new-password':'current-password';
  $('aSw').innerHTML=su?'Already have an account?<b>LOG IN INSTEAD</b>':'New here?<b>SIGN UP INSTEAD</b>';$('aE').textContent=''}
 function toAuth(){showcase();setAuth(ACCT.prof?'login':'signup');if(ACCT.prof)$('aN').value=ACCT.prof.n;show('auth')}
@@ -1653,7 +1663,7 @@ function toHome(){showcase();if(!ACCT.tok){toAuth();return}paintProfile();show('
  api('me',{tok:ACCT.tok}).then(r=>{if(r.ok){ACCT.prof=r.prof;saveAcc();paintProfile()}else if(r.error==='auth'){toast('Please log in again');logout()}}).catch(()=>{})}
 $('bPlay').onclick=()=>playMode(UI.mode);
 $('hMode').onclick=()=>show('modes');
-$('nTrain').onclick=()=>{show('menu')};
+
 $('nTut').onclick=()=>{hideScr();setRoster([{team:0},{team:1,cpu:true}],0);startTutorial()};
 $('nRanks').onclick=()=>openRanks();
 $('nSet').onclick=()=>{paintProfile();show('sets')};
@@ -1766,7 +1776,7 @@ function offlineOver(w){setTimeout(()=>{if(S.phase!=='over'||NET.on)return;paint
 // ---- ranks + leaderboard
 let rkM=2,rkData=null;
 function openRanks(){show('ranks');const p=ACCT.prof||{m1:0,m2:0,g1:0,g2:0},m=p['m'+rkM],g=p['g'+rkM],cur=rankOf(m,g);
- $('rkL').innerHTML=TIERS.map((t,i)=>`<div class="t${cur.t===i?' cur':''}">${emblem(i*300+(i<7?250:0),99,30)}<b>${t[0]}</b><span>${i<7?i*300+'–'+(i*300+299):'2100+'}</span></div>`).reverse().join('');
+ $('rkL').innerHTML=TIERS.map((t,i)=>`<div class="t${cur.t===i?' cur':''}">${emblem(i*100+50,99,30)}<b>${t[0]}</b><span>I – V</span></div>`).reverse().join('');
  paintBoard();api('lb',{}).then(r=>{if(r.ok){rkData=r;paintBoard()}}).catch(()=>{$('rkB').innerHTML='<div class="em">Leaderboard unavailable offline.</div>'})}
 function paintBoard(){if(!rkData){$('rkB').innerHTML='<div class="em">Loading…</div>';return}const L1=rkData[String(rkM)]||[];
  $('rkB').innerHTML=L1.length?L1.map((u,i)=>`<li class="${ACCT.prof&&u.n===ACCT.prof.n?'me':''}"><span class="p">${i+1}</span>${emblem(u.m,u.g,24)}<span class="n">${u.n.replace(/[<&]/g,'')}</span><span class="m">${u.m}</span></li>`).join(''):'<div class="em">Nobody has finished placements yet. Five ranked games gets you on the board.</div>'}
