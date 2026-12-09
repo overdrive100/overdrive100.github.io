@@ -94,7 +94,7 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
 // ================= constants =================
 const QS=new URLSearchParams(location.search),BOT=QS.has('bot');
 const LAYOUT=(()=>{try{const v=localStorage.getItem('od_layout');return v==='short'||v==='low'?'short':'high'}catch(e){return 'high'}})(),HIGH=LAYOUT==='high';   // default HIGHSTACK
-const L=HIGH?33:31,H=HIGH?22:21,RT=5.5,RB=1.7,YB=HIGH?4.6:2.3,GH=9.4,GD=3.8,BR=1.35;   // SHORTSTACK = compact field, goal mouth raised on a wall; HIGHSTACK = longer field, goal set higher still   // half length, height, top-corner radius, goal ramp radius, goal floor height, goal mouth height, goal depth, ball radius
+const L=HIGH?39:36,H=HIGH?22:21,RT=5.5,RB=1.7,YB=HIGH?4.6:2.3,GH=9.4,GD=3.8,BR=1.35;   // SHORTSTACK = compact field, goal mouth raised on a wall; HIGHSTACK = longer field, goal set higher still   // half length, height, top-corner radius, goal ramp radius, goal floor height, goal mouth height, goal depth, ball radius
 const GRAV=9.46,BGRAV=9.46;   // Rocket League's own numbers scaled to our ball (1 unit = 68.7uu): gravity 650uu/s²
 const CS=.75,CH=1.2*CS,CV=0.5*CS;      // car half length / half height (wheels included); CS shrinks the car to Rocket League's car-to-ball size
 const MAXDRIVE=20.5,MAXBOOST=33.5,ACC=23.3,BRAKE=51,COAST=7.6,BOOSTACC=14.4,BOOSTAIR=15.4;   // RL: 1410 / 2300 max speed, 1600 throttle, 3500 brake, 525 coast, 991.7 / 1058.3 boost
@@ -167,7 +167,7 @@ function carAxes(c){const cs=Math.cos(c.th),sn=Math.sin(c.th);return{X:{x:cs,y:s
 const PTS=[[CH,CV],[-CH,CV],[CH,-CV],[-CH,-CV],[0,-CV],[0,CV],[CH,0],[-CH,0]];
 function carStep(c,dt){
  const inp=c.inp,jp=inp.jump&&!c.prevJump;c.prevJump=inp.jump;
- c.hitCd=Math.max(0,c.hitCd-dt);c.over=Math.max(0,(c.over||0)-dt*7);c.turnT=Math.max(0,c.turnT-dt);c.bumpT=Math.max(0,(c.bumpT||0)-dt);c.djT=Math.max(0,(c.djT||0)-dt);
+ c.hitCd=Math.max(0,c.hitCd-dt);c.over=Math.max(0,(c.over||0)-dt*7);c.liftT=Math.max(0,(c.liftT||0)-dt);c.turnT=Math.max(0,c.turnT-dt);c.bumpT=Math.max(0,(c.bumpT||0)-dt);c.djT=Math.max(0,(c.djT||0)-dt);
  c.boosting=inp.boost&&c.boost>0&&S.phase==='play';
  if(c.boosting)c.boost=Math.max(0,c.boost-34*dt);else if(c.ground)c.boost=Math.min(100,c.boost+30*dt);   // boost only refills while your wheels are on a surface (or the ball)
  let {X,U,F}=carAxes(c);
@@ -181,7 +181,7 @@ function carStep(c,dt){
   else if(sm>.3&&Math.abs(thr)<.3*sm)thr=c.lastThr*sm;else thr=clamp(thr*1.4,-1,1);   // on ramps/walls/ceiling: follow the surface, keep going round curves
   if(c.bumpT>0)thr=0;if(c.boosting&&Math.abs(thr)<=.05&&!(c.stand>.2))thr=1;   // boosting always drives you forward   // just got bumped: no drive for a moment, so two cars bounce apart instead of pushing into each other forever
   {const vf0=c.vx*F.x+c.vy*F.y,fwd=inp.sx*c.dir;   // stick held up while (nearly) stopped: the car tips up on its back wheels toward the stick, all the way to vertical
-   const want=flat&&inp.sy>.35&&inp.sy>Math.abs(inp.sx)*.9&&Math.abs(vf0)<5&&c.bumpT<=0?clamp(Math.atan2(inp.sy,Math.max(0,fwd)),0,Math.PI/2):0;
+   const want=flat&&inp.sy>.35&&c.bumpT<=0&&(inp.sy>Math.abs(inp.sx)*.9&&Math.abs(vf0)<5||c.boosting&&inp.sy>Math.abs(inp.sx)*.4)?clamp(Math.atan2(inp.sy,Math.max(0,fwd)),0,Math.PI/2):0;
    c.stand=(c.stand||0)+(want-(c.stand||0))*Math.min(1,dt*12);if(c.stand<.002)c.stand=0;if(c.stand>.2)thr=0}
   if(Math.abs(thr)>.3)c.lastThr=sgn(thr);
   let vf=c.vx*F.x+c.vy*F.y;
@@ -189,7 +189,7 @@ function carStep(c,dt){
   if(thr>.05){if(vf<0)vf+=BRAKE*thr*dt;else if(vf<MAXDRIVE)vf=Math.min(MAXDRIVE,vf+ACC*Math.max(.02,1-.9*vf/20.4)*thr*dt)}   // RL throttle curve: strongest from a standstill, fading out near top speed
   else if(thr<-.05){c.dir*=-1;vf=-vf;c.turnT=.12;({X,U,F}=carAxes(c));if(vf<0)vf+=BRAKE*1.6*dt}   // instant turn-around like Sideswipe: the nose snaps round and the car brakes hard into the new direction
   else vf-=sgn(vf)*Math.min(Math.abs(vf),COAST*dt);
-  if(c.boosting&&c.stand>.45){const sp=standPose(c);c.x=sp.x;c.y=sp.y;c.th=sp.th;c.stand=0;c.ground=false;c.jumped=false;c.canFlip=true;c.jt=0;c.holdT=1;c.w=0;const F2=carAxes(c).F;c.vx=F2.x*5;c.vy=F2.y*5;return}   // standing up + boost: blast off along the nose
+  if(c.boosting&&c.stand>.3){const sp=standPose(c);c.x=sp.x;c.y=sp.y;c.th=sp.th;c.stand=0;c.ground=false;c.jumped=false;c.canFlip=true;c.jt=0;c.holdT=1;c.w=0;const F2=carAxes(c).F;c.vx+=F2.x*5;c.vy=Math.max(0,c.vy)+F2.y*5+2;c.liftT=.3;c.y+=.12;return}   // stick up + boost, stopped or driving: the nose lifts and you take off along it without jumping
   if(c.boosting)vf+=BOOSTACC*dt;
   if(vf>MAXDRIVE&&!c.boosting)vf-=6*dt;
   vf=clamp(vf,-MAXDRIVE,MAXBOOST+(c.over||0));
@@ -231,7 +231,7 @@ function carStep(c,dt){
   const n=normal(bx,by),nx=n.x,ny=n.y,pen=best+.01;c.x+=nx*pen;c.y+=ny*pen;
   const vn=c.vx*nx+c.vy*ny;if(vn<0){c.vx-=nx*vn*1.12;c.vy-=ny*vn*1.12;c.vx*=.985;c.vy*=.985}
   const up=U.x*nx+U.y*ny;c.contactT+=dt;
-  if(up>.55&&c.flipT<=0){land(c,nx,ny);return}
+  if(up>.55&&c.flipT<=0&&!(c.liftT>0)){land(c,nx,ny);return}
   const cr=U.x*ny-U.y*nx;
   if(c.contactT>.18||jp&&up<-.3){c.vx+=nx*5.5;c.vy+=ny*5.5;c.w=(cr>=0?1:-1)*10;c.flipT=0;c.contactT=-.35}   // auto-flip: stuck on the roof or side, the car pops up and rolls back onto its wheels
   else if(up>-.55){c.w+=(cr>=0?1:-1)*Math.max(Math.abs(cr),.35)*30*dt;c.flipT=0}
@@ -309,7 +309,7 @@ function carCar(){if(TUT.on)return;
 // ================= match flow =================
 function kickoff(){
  const sides=[-1,1];
- cars.forEach((c,i)=>{Object.assign(c,{x:sides[i]*18,y:CV,vx:0,vy:0,th:0,w:0,dir:-sides[i],ground:true,boost:100,rollT:0,jumped:false,canFlip:false,flipT:0,boosting:false,nx:0,ny:1,contactT:0,prevJump:true});c.ai.mode='';});
+ cars.forEach((c,i)=>{Object.assign(c,{x:sides[i]*Math.round(L*.54),y:CV,vx:0,vy:0,th:0,w:0,dir:-sides[i],ground:true,boost:100,rollT:0,jumped:false,canFlip:false,flipT:0,boosting:false,nx:0,ny:1,contactT:0,prevJump:true});c.ai.mode='';});
  Object.assign(ball,{x:0,y:BR+.01,vx:0,vy:0,touch:null,live:true});
  S.phase='count';S.cd=3;beepAt=4;
 }
