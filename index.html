@@ -234,7 +234,7 @@ function carStep(c,dt){
   c.canFlip=false;const sm=hyp(inp.sx,inp.sy);
   if(sm>.4){const dx=inp.sx/sm,dy=inp.sy/sm;   // flip toward wherever the stick points: forward, back, up (backflip), down (front flip), diagonals; neutral stick = double jump
    const fk=1+.9*Math.min(1,hyp(c.vx,c.vy)/MAXBOOST)*Math.max(0,dx*sgn(c.vx||dx));c.vy=c.vy*.25;c.vx+=dx*FLIP*fk;c.vy+=dy*FLIP*.75;c.flipT=.65;c.over=Math.max(0,hyp(c.vx,c.vy)-MAXBOOST);   // a dodge can carry you past boost speed for a moment, so flipping while boosting still kicks
-   c.flipSpin=(Math.abs(dx)>.25?-sgn(dx):(dy<0?-c.dir:c.dir))*2*Math.PI/.65;sfx.flip();dust(c,10);c.flipN=(c.flipN||0)+1}
+   c.flipSpin=(Math.abs(dx)>.25?(dx*F.x>=0?-c.dir:c.dir):(dy<0?-c.dir:c.dir))*2*Math.PI/.65;sfx.flip();dust(c,10);c.flipN=(c.flipN||0)+1}
   else{const dj=norm2(U.x*.35,Math.max(U.y,.8));c.vx+=dj.x*DJ;c.vy+=dj.y*DJ;sfx.jump();djFx(c);c.djN=(c.djN||0)+1;c.djT=.42}
  }
  {const {U:U3}=carAxes(c),tf=.22,yf=c.y+c.vy*tf-GRAV*tf*tf/2;if(c.flipT<=0&&c.rollT<=0&&U3.y<-.25&&c.vy<1&&yf<CV+1.1){c.th+=Math.PI;c.dir*=-1;c.rollT=.28;c.w=0}}   // about to land on your roof: a quick sideways barrel roll puts you back on your wheels
