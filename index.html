@@ -94,7 +94,7 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
 // ================= constants =================
 const QS=new URLSearchParams(location.search),BOT=QS.has('bot');
 const LAYOUT=(()=>{try{const v=localStorage.getItem('od_layout');return v==='short'||v==='low'?'short':'high'}catch(e){return 'high'}})(),HIGH=LAYOUT==='high';   // default HIGHSTACK
-const L=HIGH?39:36,H=HIGH?23.5:21,RT=5.5,RB=HIGH?3.6:1.7,YB=HIGH?5.5:2.3,GH=9.4,GD=3.8,BR=1.35;   // SHORTSTACK = compact field, goal mouth raised on a wall; HIGHSTACK = longer field, goal set higher still   // half length, height, top-corner radius, goal ramp radius, goal floor height, goal mouth height, goal depth, ball radius
+const L=HIGH?39:36,H=HIGH?26:21,RT=5.5,RB=HIGH?3.6:1.7,YB=HIGH?7:2.3,GH=HIGH?10:9.4,GD=3.8,BR=1.35;   // SHORTSTACK = compact field, goal mouth raised on a wall; HIGHSTACK = longer field, goal set higher still   // half length, height, top-corner radius, goal ramp radius, goal floor height, goal mouth height, goal depth, ball radius
 const GRAV=9.46,BGRAV=9.46;   // Rocket League's own numbers scaled to our ball (1 unit = 68.7uu): gravity 650uu/s²
 const CS=1.05,CH=1.2*CS,CV=0.5*CS;      // car half length / half height (wheels included); CS shrinks the car to Rocket League's car-to-ball size
 const MAXDRIVE=20.5,MAXBOOST=33.5,ACC=23.3,BRAKE=51,COAST=7.6,BOOSTACC=14.4,BOOSTAIR=15.4;   // RL: 1410 / 2300 max speed, 1600 throttle, 3500 brake, 525 coast, 991.7 / 1058.3 boost
@@ -184,7 +184,7 @@ function carStep(c,dt){
   if(c.bumpT>0)thr=0;if(c.boosting&&Math.abs(thr)<=.05&&!(c.stand>.2))thr=1;   // boosting always drives you forward   // just got bumped: no drive for a moment, so two cars bounce apart instead of pushing into each other forever
   {const vf0=c.vx*F.x+c.vy*F.y,fwd=inp.sx*c.dir;   // stick held up while (nearly) stopped: the car tips up on its back wheels toward the stick, all the way to vertical
    const want=flat&&inp.sy>.35&&(inp.sy>Math.abs(inp.sx)*.9||c.boosting&&inp.sy>Math.abs(inp.sx)*.4)?clamp(Math.atan2(inp.sy,Math.max(0,fwd)),0,Math.PI/2):0;
-   c.stand=(c.stand||0)+(want-(c.stand||0))*Math.min(1,dt*12);if(c.stand<.002)c.stand=0;if(c.stand>.2)thr=0}
+   c.stand=(c.stand||0)+(want-(c.stand||0))*Math.min(1,dt*8);if(c.stand<.002)c.stand=0;if(c.stand>.2)thr=0}
   if(Math.abs(thr)>.3)c.lastThr=sgn(thr);
   let vf=c.vx*F.x+c.vy*F.y;
   vf+=(-GRAV*F.y)*dt;
@@ -193,23 +193,24 @@ function carStep(c,dt){
   else if(thr<-.05){c.dir*=-1;vf=-vf;c.turnT=.12;({X,U,F}=carAxes(c));if(vf<0)vf+=BRAKE*1.6*dt}   // instant turn-around like Sideswipe: the nose snaps round and the car brakes hard into the new direction
   else vf-=sgn(vf)*Math.min(Math.abs(vf),COAST*dt);
   if(c.boosting&&c.stand>.3){const sp=standPose(c);c.x=sp.x;c.y=sp.y;c.th=sp.th;c.stand=0;c.ground=false;c.jumped=false;c.canFlip=true;c.jt=0;c.holdT=1;c.w=0;const F2=carAxes(c).F;c.vx+=F2.x*5;c.vy=Math.max(0,c.vy)+F2.y*5+2;c.liftT=.3;c.y+=.12;return}   // stick up + boost, stopped or driving: the nose lifts and you take off along it without jumping
-  if(c.stand>.3)vf-=sgn(vf)*Math.min(Math.abs(vf),5*dt);   // nose up while moving: you drag along on the back of the car
+  if(c.stand>.3)vf-=sgn(vf)*Math.min(Math.abs(vf),3.5*dt);   // nose up while moving: you drag along on the back of the car
   if(c.boosting)vf+=BOOSTACC*dt;
   if(vf>MAXDRIVE&&!c.boosting)vf-=6*dt;
   vf=clamp(vf,-MAXDRIVE,MAXBOOST+(c.over||0));
   c.vx=F.x*vf;c.vy=F.y*vf;c.wheel+=vf*dt/.3;
   if(jp){c.vx+=U.x*JUMP;c.vy+=U.y*JUMP;c.x+=U.x*.08;c.y+=U.y*.08;c.ground=false;c.jumped=true;c.canFlip=true;c.jt=0;c.holdT=0;sfx.jump();jumpFx(c);
+   {const qs=hyp(inp.sx,inp.sy);if(c.ny>.8&&inp.sy>.45&&qs>.5){c.qflip=true;if(Math.abs(inp.sx)<.35*qs){c.qfx=-c.dir*.85;c.qfy=.5}else{c.qfx=inp.sx/qs;c.qfy=inp.sy/qs}}else c.qflip=false}   // stick up + jump on the ground = flip straight away (up = backflip, up-diagonal = flip that way)
    if(c.stand>.05){const sp=standPose(c);c.x=sp.x+U.x*.08;c.y=sp.y+U.y*.08;c.th=sp.th;c.stand=0;c.w=0}   // jumping from a stand keeps the nose where it was
    else if(sm>.35){const nose=c.th+(c.dir<0?Math.PI:0),err=wrap(Math.atan2(inp.sy,inp.sx)-nose);c.w=clamp(err*10,-5.5,5.5)}   // stick already held (e.g. straight up): the nose starts swinging that way the moment you leave the ground
    return}
   c.x+=c.vx*dt;c.y+=c.vy*dt;
   const dist=-sd(c.x,c.y),n2=normal(c.x,c.y),gap=dist-CV,gn=-GRAV*n2.y,sticky=c.boosting?9+1.1*Math.abs(vf):1.5+.3*Math.abs(vf);   // boosting presses you into the surface; without it the ceiling won't hold you
-  const turn=Math.acos(clamp(n2.x*c.nx+n2.y*c.ny,-1,1)),edge=gap>.005&&turn>.03&&Math.abs(vf)*turn/dt>sticky*1.5;   // a convex edge (the goal's lip, the crossbar): at speed the surface drops away and you fly off it instead of wrapping round
+  const turn=Math.acos(clamp(n2.x*c.nx+n2.y*c.ny,-1,1)),edge=gap>.005&&turn>.03&&Math.abs(vf)>7&&Math.abs(vf)*turn/dt>sticky*1.5;   // slow over a lip: you roll over it onto the next surface   // a convex edge (the goal's lip, the crossbar): at speed the surface drops away and you fly off it instead of wrapping round
   c.slowT=n2.y<.3&&Math.abs(vf)<3.5?(c.slowT||0)+dt:0;   // too slow on a wall or the ceiling: your grip goes and you drop off
   if(gap>.45||gn>sticky||edge||c.slowT>.3){c.ground=false;c.jumped=false;c.canFlip=true;c.jt=0;c.holdT=1;const slow=c.slowT>.3||gn>sticky;c.liftT=.15;c.slowT=0;
    if(slow){c.vx+=n2.x*1.5;c.vy+=n2.y*1.5}
    else{const sg=sgn(c.vx*F.x+c.vy*F.y)||1,nb=normal(c.x-F.x*sg*1.1,c.y-F.y*sg*1.1),bx=nb.x,by=nb.y,vo=c.vx*bx+c.vy*by;   // the surface just behind you is the one you're leaving: keep its angle exactly
-    if(vo<0){c.vx-=bx*vo;c.vy-=by*vo}c.th=Math.atan2(by,bx)-Math.PI/2;c.w=0;c.x+=bx*.07;c.y+=by*.07}}   // off an edge: the stick you were driving with doesn't twist the car straight away, so you sail past the goal mouth and catch the wall above
+    if(vo<0){c.vx-=bx*vo;c.vy-=by*vo}{const pk=Math.min(3.2,.22*Math.abs(vf));c.vx-=bx*pk;c.vy-=by*pk}c.th=Math.atan2(by,bx)-Math.PI/2;c.w=0;c.x+=bx*.07;c.y+=by*.07}}   // off an edge: the stick you were driving with doesn't twist the car straight away, so you sail past the goal mouth and catch the wall above
   else{c.x-=n2.x*gap;c.y-=n2.y*gap}
   return;
  }
@@ -219,13 +220,14 @@ function carStep(c,dt){
  if(inp.jump&&c.jumped&&c.holdT<.2&&c.jt<.22){c.holdT+=dt;c.vx+=U.x*JUMPHOLD*dt;c.vy+=U.y*JUMPHOLD*dt}
  if(c.flipT>0){c.flipT-=dt;c.th+=c.flipSpin*dt;if(c.flipT<=0)c.w=c.flipSpin*.15}
  else{let sm=hyp(inp.sx,inp.sy);{const sv=hyp(c.vx,c.vy);if(!(sv>4&&(c.vx*F.x+c.vy*F.y)/sv>.85))c.keepT=Math.max(0,(c.keepT||0)-dt)}if(c.keepT>0&&hyp(inp.sx-c.keepX,inp.sy-c.keepY)<.35)sm=0;else c.keepT=0;   // Sideswipe-style air control: the nose turns to point where the stick points
-  if(sm>.35){const nose=c.th+(c.dir<0?Math.PI:0),err=wrap(Math.atan2(inp.sy,inp.sx)-nose),tw=clamp(err*15,-10,10)*Math.min(1,sm*1.4);c.w+=(tw-c.w)*Math.min(1,dt*20)}   // free, snappy: the car swings round to wherever you point, any way, as far as you like
+  if(sm>.35){const nose=c.th+(c.dir<0?Math.PI:0),err=wrap(Math.atan2(inp.sy,inp.sx)-nose),tw=clamp(err*12,-8,8)*Math.min(1,sm*1.4);c.w+=(tw-c.w)*Math.min(1,dt*11)}   // free, snappy: the car swings round to wherever you point, any way, as far as you like
   else if(c.rollT<=0&&c.vy<0&&c.y<4.5&&c.jt>.3&&U.y>-.25){const tw=clamp(wrap(-c.th)*6,-7,7);c.w+=(tw-c.w)*Math.min(1,dt*6)}   // hands off and dropping toward the floor: the car turns itself wheels-down to land
   else c.w*=1-Math.min(1,dt*1.3);c.th+=c.w*dt}
- if(jp&&c.canFlip&&(c.jt<FLIPWIN||!c.jumped)){
-  c.canFlip=false;const sm=hyp(inp.sx,inp.sy);
-  if(sm>.4){const dx=inp.sx/sm,dy=inp.sy/sm;   // flip toward wherever the stick points: forward, back, up (backflip), down (front flip), diagonals; neutral stick = double jump
-   const fk=1+.9*Math.min(1,hyp(c.vx,c.vy)/MAXBOOST)*Math.max(0,dx*sgn(c.vx||dx));c.vy=c.vy*.25;c.vx+=dx*FLIP*fk;c.vy+=dy*FLIP*.75;c.flipT=.65;c.over=Math.max(0,hyp(c.vx,c.vy)-MAXBOOST);   // a dodge can carry you past boost speed for a moment, so flipping while boosting still kicks
+ const qf=c.qflip&&c.jt>.06;   // backflip straight off the ground (jump from a nose-up stand)
+ if((jp||qf)&&c.canFlip&&(c.jt<FLIPWIN||!c.jumped)){
+  c.canFlip=false;c.qflip=false;const sm=qf?1:hyp(inp.sx,inp.sy);
+  if(sm>.4){const dx=qf?c.qfx:inp.sx/sm,dy=qf?c.qfy:inp.sy/sm;   // flip toward wherever the stick points: forward, back, up (backflip), down (front flip), diagonals; neutral stick = double jump
+   const fk=1+.9*Math.min(1,hyp(c.vx,c.vy)/MAXBOOST)*Math.max(0,dx*sgn(c.vx||dx));c.vy=qf?c.vy*.7:c.vy*.25;c.vx+=dx*FLIP*fk;c.vy+=dy*FLIP*.75;c.flipT=.65;c.over=Math.max(0,hyp(c.vx,c.vy)-MAXBOOST);   // a dodge can carry you past boost speed for a moment, so flipping while boosting still kicks
    c.flipSpin=(Math.abs(dx)>.25?-sgn(dx):(dy<0?-c.dir:c.dir))*2*Math.PI/.65;sfx.flip();dust(c,10);c.flipN=(c.flipN||0)+1}
   else{c.vx+=U.x*DJ;c.vy+=U.y*DJ;sfx.jump();djFx(c);c.djN=(c.djN||0)+1;c.djT=.42}
  }
@@ -244,14 +246,14 @@ function carStep(c,dt){
   const up=U.x*nx+U.y*ny;c.contactT+=dt;
   if(up>.42&&c.flipT<=0&&!(c.liftT>0)){land(c,nx,ny);return}   // wheels roughly toward the surface: you stick to it, wall or ceiling
   const cr=U.x*ny-U.y*nx;
-  if(up<-.3&&c.rollT<=0&&c.flipT<=0){c.th+=Math.PI;c.dir*=-1;c.rollT=.28;c.w=0;c.x+=nx*.12;c.y+=ny*.12}   // roof touched down: barrel roll onto your wheels
-  else if(c.contactT>.25){c.vx+=nx*4;c.vy+=ny*4;c.w=(cr>=0?1:-1)*9;c.flipT=0;c.contactT=-.35}   // auto-flip: stuck on the roof or side, the car pops up and rolls back onto its wheels
+  if(up<-.3&&ny>.5&&c.rollT<=0&&c.flipT<=0){c.th+=Math.PI;c.dir*=-1;c.rollT=.28;c.w=0;c.x+=nx*.12;c.y+=ny*.12}   // roof touched down: barrel roll onto your wheels
+  else if(c.contactT>.25&&ny>.3){c.vx+=nx*4;c.vy+=ny*4;c.w=(cr>=0?1:-1)*9;c.flipT=0;c.contactT=-.35}   // auto-flip: stuck on the roof or side, the car pops up and rolls back onto its wheels
   else if(up>-.55){c.w+=(cr>=0?1:-1)*Math.max(Math.abs(cr),.35)*30*dt;c.flipT=0}
  }else c.contactT=0;
 }
 function standPose(c){const a=(c.stand||0)*c.dir;if(!a)return{x:c.x,y:c.y,th:c.th};const {X,U}=carAxes(c),px=-c.dir*CH*.72,py=-CV*.8;   // pivot on the rear wheel
  const Px=c.x+X.x*px+U.x*py,Py=c.y+X.y*px+U.y*py,dx=c.x-Px,dy=c.y-Py,ca=Math.cos(a),sa=Math.sin(a);return{x:Px+dx*ca-dy*sa,y:Py+dx*sa+dy*ca,th:c.th+a}}
-function land(c,nx,ny){{const d=-sd(c.x,c.y),m=normal(c.x,c.y),gp=d-CV;if(gp>0&&gp<1.2){nx=m.x;ny=m.y;c.x-=nx*gp;c.y-=ny*gp}}   // seat the car on the surface under it (landing nose-first on a curve)
+function land(c,nx,ny){c.qflip=false;{const d=-sd(c.x,c.y),m=normal(c.x,c.y),gp=d-CV;if(gp>0&&gp<1.2){nx=m.x;ny=m.y;c.x-=nx*gp;c.y-=ny*gp}}   // seat the car on the surface under it (landing nose-first on a curve)
  c.ground=true;c.djT=0;c.stand=0;c.jumped=false;c.canFlip=false;c.flipT=0;c.w=0;c.contactT=0;c.th=Math.atan2(ny,nx)-Math.PI/2;
  const vn=c.vx*nx+c.vy*ny;c.vx-=nx*vn;c.vy-=ny*vn;c.nx=nx;c.ny=ny;if(vn<-4){sfx.land();landFx(c,vn<-9)}}
 
@@ -366,7 +368,7 @@ function cpuInput(c,dt){
   }
   if((ai.mode==='hit'||ai.mode==='kick')&&c.canFlip){
    inp.jump=ai.jt<.18;
-   if(db<BR+2.1&&ai.jt>.06&&c.flipT<=0){inp.jump=!c.prevJump;const k=norm2(dxb+A*1.2,dyb*.6);inp.sx=k.x;inp.sy=k.y;return}
+   if(db<BR+2.1&&ai.jt>.06&&c.flipT<=0){inp.jump=!c.prevJump;const up=Math.abs(ball.x-A*L)<20?.9:0,k=norm2(dxb+A*1.2,dyb*.6+up);inp.sx=k.x;inp.sy=k.y;return}
   }
   if(ai.mode==='hop'){ // jump + double jump + boost to clear a ball that's between me and my goal
    inp.boost=c.dir===-A&&c.boost>5&&Math.abs(c.th)<.5;
@@ -412,7 +414,7 @@ const JMAX=[JTAB[0][JTAB[0].length-1][1],JTAB[1][JTAB[1].length-1][1]];
 function tReach(h,dj){for(const [t,y] of JTAB[dj?1:0])if(y>=h)return t;return null}
 const riseFor=y=>Math.max(0,y-BR-CV*1.6);   // how far my car has to rise for its roof to meet a ball at height y
 function norm2(x,y){const l=hyp(x,y)||1;return{x:x/l,y:y/l}}
-function aimPoint(c,A,k){return{x:ball.x+ball.vx*k-A*(BR*.6),y:ball.y+ball.vy*k-.25}}
+function aimPoint(c,A,k){const bx=ball.x+ball.vx*k,by=ball.y+ball.vy*k,att=Math.abs(bx-A*L)<24,d=att?norm2(A*(L+1)-bx,YB+GH*.5-by):{x:A,y:.1};return{x:bx-d.x*BR*.7,y:by-d.y*BR*.7}}   // hit the side of the ball away from where it should go: up into the high goal when attacking
 function plan(c,A){
  const ai=c.ai,post=-A*(L-6);
  if(!ball.touch&&Math.abs(ball.x)<.1&&Math.abs(ball.vx)<.5){if(ai.mode!=="kick")ai.kd=4.7+rnd()*.5;ai.mode='kick';ai.tx=ball.x-A*1.5;ai.tt=.1;ai.tp=null;return}
@@ -747,7 +749,7 @@ function buildArena(key){
  const endTex=ctex(512,512,(g,w,h)=>{g.fillStyle='#7c86a2';g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=5;hexGrid(g,w,h,40,(x,y)=>{hexPath(g,x,y,36);g.stroke()})},true);
  for(const run of runs()){
   if(run.k==='floor'||run.k==='end'||run.k==='corner')continue;const tc=TC[run.side];let m;   // the end wall is drawn by goalWall()
-  if(run.k==='ramp'){m=new THREE.MeshPhysicalMaterial({color:0x2a3346,emissive:HC(tc),emissiveIntensity:.06,roughness:.42,metalness:.45,clearcoat:.6,clearcoatRoughness:.25,side:THREE.DoubleSide})}
+  if(run.k==='ramp'){const rt=ctex(256,256,(g,w,h)=>{g.fillStyle=run.side?'#b8501a':'#1f4fc4';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(255,255,255,.18)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=3;for(let y=0;y<h;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}},true);rt.wrapS=rt.wrapT=THREE.RepeatWrapping;rt.repeat.set(1,6);m=new THREE.MeshPhysicalMaterial({map:rt,color:0xffffff,emissive:HC('#ffffff',.55),emissiveMap:rt,emissiveIntensity:1,roughness:.35,metalness:.2,clearcoat:.8,clearcoatRoughness:.2,side:THREE.DoubleSide})}   // team-coloured quarter-pipe under the goal
   else if(run.k==='goal'){const t=netTex.clone();t.needsUpdate=true;m=new THREE.MeshStandardMaterial({color:0x0b0d16,emissive:HC(tc,1.3),emissiveMap:t,roughness:.6,side:THREE.DoubleSide})}
   else if(run.k==='end'){const t=endTex.clone();t.needsUpdate=true;t.repeat.set(1,1);m=new THREE.MeshStandardMaterial({map:t,color:0xe8ecf6,metalness:.1,roughness:.6,emissive:HC(tc,.45),emissiveMap:t,side:THREE.DoubleSide})}
   else {m=new THREE.MeshStandardMaterial({color:0xaec4ff,map:glassTex,transparent:true,opacity:A.glass,roughness:.05,metalness:.5,side:THREE.DoubleSide,depthWrite:false})}
@@ -763,9 +765,9 @@ function buildArena(key){
   if(false)W3.add(new THREE.Mesh(new THREE.TubeGeometry(new PolyCurve(pts,z+.55),pts.length*3,rad*1.5,8,false),new THREE.MeshStandardMaterial({color:A.trim,metalness:.7,roughness:.35})))}
  // goal mouths: posts at front and back, crossbar across the depth, faint energy curtain, arrow lights above
  for(const t of[0,1]){const s=t?1:-1,col=HC(TC[t],2.8);
-  {const op=goalArch(.0,40),c3=op.map(p=>new THREE.Vector3(s*(L+.3),p[1],p[0])),cv=new THREE.CatmullRomCurve3(c3);   // rounded goal frame (Sideswipe-style arch)
-   const fr=new THREE.Mesh(new THREE.TubeGeometry(cv,120,.42,10,false),new THREE.MeshStandardMaterial({color:A.trim,metalness:.7,roughness:.3,emissive:col,emissiveIntensity:.25}));fr.castShadow=true;W3.add(fr);
-   const c4=goalArch(.5,40).map(p=>new THREE.Vector3(s*(L-.3),p[1],p[0]));W3.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c4),120,.07,6,false),new THREE.MeshBasicMaterial({color:col})))}
+  {const op=goalArch(.0,40),c3=op.map(p=>new THREE.Vector3(s*(L+.3),p[1],p[0])),cv=new THREE.CatmullRomCurve3(c3,true);   // rounded goal frame (Sideswipe-style arch)
+   const fr=new THREE.Mesh(new THREE.TubeGeometry(cv,160,.62,12,true),new THREE.MeshStandardMaterial({color:A.trim,metalness:.75,roughness:.28,emissive:col,emissiveIntensity:.18}));fr.castShadow=true;W3.add(fr);
+   for(const [o,xo,rr] of [[-.55,-.35,.11],[.62,-.45,.06]]){const c4=goalArch(o,40).map(p=>new THREE.Vector3(s*(L+xo),p[1],p[0]));W3.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c4,true),160,rr,6,true),new THREE.MeshBasicMaterial({color:col})))}}   // bright glowing inner edge + a thin outer line, like the reference goal frame
 
   // solid front face under the ramp so it doesn't read as a floating sheet
   {const rp=PROF.filter(p=>p[0]*s>=L-RB-.01&&p[0]*s<=L+.01&&p[1]<=YB+.01).map(p=>[p[0]*s,p[1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const sh=new THREE.Shape();sh.moveTo(L-RB,-2.6);rp.forEach(p=>sh.lineTo(p[0],p[1]));sh.lineTo(L+GD+2,YB);sh.lineTo(L+GD+2,-2.6);
@@ -794,9 +796,9 @@ function buildArena(key){
  if(G3.post)resize();
 }
 // ---------- goal wall (Rocket League style): one tall steel-panel wall with the goal cut out, team honeycomb glowing around the goal ----------
-function goalArch(off,n){const w=(GZ1-GZ0)/2+off,r=Math.min(w*.98,GH*.5),top=YB+GH+off,pts=[[GZM-w,YB],[GZM-w,top-r]];   // goal mouth outline (z,y): up a post, round arch over the top, down the other post
- for(let i=1;i<n;i++){const an=Math.PI-i/n*Math.PI,cx=GZM+(an>Math.PI/2?-(w-r):(w-r));pts.push([cx+Math.cos(an)*r,top-r+Math.sin(an)*r])}
- pts.push([GZM+w,top-r],[GZM+w,YB]);return pts}
+function goalArch(off,n){const w=(GZ1-GZ0)/2+off,bot=YB-Math.max(0,off),top=YB+GH+off,r=Math.max(.3,Math.min(w*.34,1.7)+off*.5),m=Math.max(3,n>>2),pts=[];   // goal mouth outline (z,y): a tall rounded rectangle, Sideswipe-style
+ for(const [cx,cy,a0] of [[GZM-w+r,bot+r,1.5*Math.PI],[GZM-w+r,top-r,Math.PI],[GZM+w-r,top-r,.5*Math.PI],[GZM+w-r,bot+r,0]])for(let i=0;i<=m;i++){const a=a0-i/m*Math.PI/2;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}
+ return pts}
 function goalWall(W3,A,t){const s=t?1:-1,tc=TC[t],tl=TCL[t],top=H-RT,Wz=ZF-ZB,k=(LO?1024:1536)/Wz,cw=Math.round(Wz*k),ch=Math.round(top*k);
  const U=z=>(z-ZB)*k,V=y=>(top-y)*k,g0=[GZ0,GZ1,YB,YB+GH];
  const map=ctex(cw,ch,(g)=>{const gr=g.createLinearGradient(0,0,0,ch);gr.addColorStop(0,'#272e40');gr.addColorStop(.6,'#3a4459');gr.addColorStop(1,'#4a5570');g.fillStyle=gr;g.fillRect(0,0,cw,ch);
@@ -814,8 +816,9 @@ function goalWall(W3,A,t){const s=t?1:-1,tc=TC[t],tl=TCL[t],top=H-RT,Wz=ZF-ZB,k=
   const strip=(y,h,a)=>{g.fillStyle=tl;g.globalAlpha=a;g.fillRect(0,V(y+h/2),cw,h*k);g.globalAlpha=1};strip(RB+.12,.14,.95);strip(YB-.12,.1,.7);strip(top-.3,.14,.9);
   // glowing frame around the mouth
   g.strokeStyle=tc;g.lineWidth=.22*k;g.beginPath();goalArch(-.95,40).forEach((p,i)=>i?g.lineTo(U(p[0]),V(p[1])):g.moveTo(U(p[0]),V(p[1])));g.stroke();
-  // down-chevrons above the goal
-  for(let i=0;i<3;i++){const cy=YB+GH+1.0+i*.75,a=[.9,.55,.3][i];if(cy+.55>top-.45)break;g.globalAlpha=a;g.strokeStyle=tc;g.lineWidth=.26*k;g.lineCap='round';g.beginPath();g.moveTo(U(-1.3),V(cy+.55));g.lineTo(U(0),V(cy));g.lineTo(U(1.3),V(cy+.55));g.stroke()}g.globalAlpha=1});
+  // pillar under the goal: a lit panel with stacked chevrons pointing up into the mouth
+  {const pw=(GZ1-GZ0)*.62;g.fillStyle=tc;g.globalAlpha=.32;g.fillRect(U(-pw/2),V(YB-.35),pw*k,(YB-.35-RB-.1)*k);g.globalAlpha=.9;g.strokeStyle=tl;g.lineWidth=.12*k;g.strokeRect(U(-pw/2),V(YB-.35),pw*k,(YB-.35-RB-.1)*k);
+   const n=Math.max(2,Math.floor((YB-RB-1)/.7));for(let i=0;i<n;i++){const cy=RB+.5+i*.7;g.globalAlpha=.55+.45*i/(n-1);g.strokeStyle='#ffffff';g.lineWidth=.3*k;g.lineCap='round';g.beginPath();g.moveTo(U(-1.2),V(cy));g.lineTo(U(0),V(cy+.5));g.lineTo(U(1.2),V(cy));g.stroke()}}g.globalAlpha=1});
  // wall shape with the goal mouth cut out (shape x = world z, mirrored for the left wall)
  const m=z=>s>0?z:-z,sh=new THREE.Shape();sh.moveTo(m(ZB),RB);sh.lineTo(m(ZF),RB);sh.lineTo(m(ZF),top);sh.lineTo(m(ZB),top);sh.closePath();   // from the top of the floor curve all the way up
  const hole=new THREE.Path();goalArch(0,40).forEach((p,i)=>i?hole.lineTo(m(p[0]),p[1]):hole.moveTo(m(p[0]),p[1]));hole.closePath();sh.holes.push(hole);
@@ -1080,12 +1083,12 @@ function camTarget(){
  ty=hh*.18;ty+=(Math.max(ty,YB+GH+3-hh2)-ty)*near;
  const top=Math.max(ball.y,me?me.y+1:0);if(top>ty+hh2-4.5)ty=top-hh2+4.5;ty=Math.min(ty,H+2.5-hh2);
  
- return{tx,ty,d}}
+ return{tx,ty,d,near:near*Math.sign(tx)}}
 function updCam(dt){const g=G3,t=camTarget(),k=1-Math.exp(-dt*(S.phase==='menu'?1:5)),kd=1-Math.exp(-dt*2);
  if(g.cd>45&&S.phase!=='menu'){g.cx=t.tx;g.cy=t.ty;g.cd=t.d}
- g.cx+=(t.tx-g.cx)*k;g.cy+=(t.ty-g.cy)*k;g.cd+=(t.d-g.cd)*kd;
+ g.cx+=(t.tx-g.cx)*k;g.cy+=(t.ty-g.cy)*k;g.cd+=(t.d-g.cd)*kd;g.cn=(g.cn||0)+((t.near||0)-(g.cn||0))*kd;
  const sh=S.shake*S.shake*1.1;S.shake=Math.max(0,S.shake-dt*1.6);
- g.cam.position.set(g.cx+(rnd()-.5)*sh,g.cy+g.cd*.26+(rnd()-.5)*sh,g.cd*.97);g.cam.lookAt(g.cx,g.cy,0);   // raised broadcast angle looking down onto a wide pitch
+ g.cam.position.set(g.cx-g.cn*g.cd*.3+(rnd()-.5)*sh,g.cy+g.cd*.26+(rnd()-.5)*sh,g.cd*.97);g.cam.lookAt(g.cx+g.cn*1.5,g.cy,0);   // near an end the camera swings round toward the goal so you see into its mouth   // raised broadcast angle looking down onto a wide pitch
  const ov=window.__camOv;if(ov){g.cam.position.set(...ov.p);g.cam.lookAt(...ov.t)}}
 const V3=typeof THREE!=='undefined'?new THREE.Vector3():null;
 function toScreen(x,y,z){V3.set(x,y,z).project(G3.cam);return{x:(V3.x+1)/2*W,y:(1-V3.y)/2*Hs,ok:V3.z<1}}
@@ -1143,7 +1146,7 @@ function render(dt){
     if(f>0){c2.strokeStyle=low?'#ff5260':'#ffb12a';c2.lineCap='round';c2.lineWidth=3.2;c2.beginPath();c2.arc(0,0,R,-Math.PI/2,-Math.PI/2+Math.PI*2*f);c2.stroke()}
     c2.restore()}}}
   // aim arrow (ground and air): an arrow around your car shows where the stick is pointing the nose
-  if(!BOT){const me=cars[0],sm=hyp(me.inp.sx,me.inp.sy);me.aimA=(me.aimA||0)+((sm>.35&&S.phase!=='goal'&&S.phase!=='count'?1:0)-(me.aimA||0))*Math.min(1,dt*12);
+  if(false){const me=cars[0],sm=hyp(me.inp.sx,me.inp.sy);me.aimA=(me.aimA||0)+((sm>.35&&S.phase!=='goal'&&S.phase!=='count'?1:0)-(me.aimA||0))*Math.min(1,dt*12);
    if(me.aimA>.02){const p=toScreen(ipx(me,'x'),ipx(me,'y'),0),q=toScreen(ipx(me,'x')+2.3,ipx(me,'y'),0),R=Math.abs(q.x-p.x),a=sm>.35?Math.atan2(-me.inp.sy,me.inp.sx):(me.aimAng||0);me.aimAng=a;
     c2.save();c2.globalAlpha=me.aimA;c2.translate(p.x,p.y);    c2.rotate(a);const gr=c2.createLinearGradient(R*.35,0,R,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.85)');c2.strokeStyle=gr;c2.lineWidth=4;c2.beginPath();c2.moveTo(R*.35,0);c2.lineTo(R-4,0);c2.stroke();
     c2.fillStyle='#fff';c2.shadowColor=TC[0];c2.shadowBlur=10;c2.beginPath();c2.moveTo(R+13,0);c2.lineTo(R-3,-10);c2.lineTo(R+1,0);c2.lineTo(R-3,10);c2.closePath();c2.fill();c2.restore()}}
