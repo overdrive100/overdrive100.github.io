@@ -133,6 +133,11 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
 .mc p{margin:5px 0 0;font-size:11.5px;color:var(--dim);font-weight:700;line-height:1.35}
 .mc .rr{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;font-weight:900;letter-spacing:1.2px}
 .mc.big{width:232px}
+.sect[data-s="ranked"] .mc{width:236px;height:262px}
+.mc .go{position:absolute;left:0;right:0;bottom:0;height:0;overflow:hidden;background:var(--volt);color:#0b0f1f;font-size:16px;font-weight:900;font-style:italic;letter-spacing:1px;display:flex;align-items:center;justify-content:center;transition:height .14s}
+.mc:hover .go,.mc:focus-visible .go{height:34px}
+.mc:hover .in{transform:translateY(-30px)}.mc .in{transition:transform .14s}
+@media (hover:none){.mc .go{height:34px}.mc .in{transform:translateY(-30px)}}
 .sub2{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px}
 .sub2 button{height:36px;padding:0 22px;font-size:13px}
 /* panels (private, freeplay, settings) */
@@ -148,10 +153,14 @@ h1{margin:0;font-size:56px;font-weight:900;font-style:italic;line-height:1;lette
 .or{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:10px;font-weight:900;letter-spacing:2px;color:#ffffff59}
 .or:before,.or:after{content:'';flex:1;height:1px;background:#ffffff1c}
 .note{font-size:11.5px;color:var(--dim);margin:-4px 0 10px;line-height:1.4}
-.tabs{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:4px}
-.tabs button{height:38px;padding:0 22px;border:0;background:#0b1022d9;color:#ffffffa0;font-size:14px;font-weight:900;font-style:italic;letter-spacing:1px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
-.tabs button.sel{background:var(--volt);color:#0b0f1f}
-.sect{display:none;position:absolute;left:50%;top:calc(50% + 26px);transform:translate(-50%,-50%);gap:12px;align-items:stretch}
+.tabs{position:absolute;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.tabs button{width:118px;height:70px;padding:0;border:0;background:#0b1022e6;color:#ffffffa8;font-size:14px;font-weight:900;font-style:italic;letter-spacing:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:background .12s,color .12s,transform .12s}
+.tabs button:hover{color:#fff;background:#141b38}
+.tabs button.sel{background:var(--volt);color:#0b0f1f;transform:translateY(-2px)}
+.mc .cpu{margin-top:6px;font-size:10.5px;font-weight:900;letter-spacing:1.4px;color:#ffffffa0}
+.mc .cpu b{color:var(--volt)}
+.nav button em.ok{background:#3ddc8433;color:#7dffa8}.nav button em.warn{background:var(--volt);color:#0b0f1f}
+.sect{display:none;position:absolute;left:50%;top:calc(50% + 44px);transform:translate(-50%,-50%);gap:12px;align-items:stretch}
 .sect.on{display:flex}
 .sect .pc{width:min(300px,calc(50vw - 40px));background:#0b1022f5;padding:16px 20px 18px;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);box-sizing:border-box;display:flex;flex-direction:column}
 .sect[data-s="cpu"] .pc{width:min(480px,calc(100vw - 40px))}
@@ -209,6 +218,12 @@ body.ingame:not(.inmenu) #bMenu{display:flex}
 #rR .dl.up{color:var(--volt)}#rR .dl.dn{color:#ff7a7a}
 #rR .ev{font-size:10px;letter-spacing:1.8px;font-weight:900;color:var(--dim);margin-top:3px;text-align:left}
 #res .btns{display:flex;gap:8px;justify-content:center;margin-top:16px}
+#rBox table{margin:14px auto 0;border-collapse:collapse;min-width:300px;font-size:14px;font-weight:800}
+#rBox th{font-size:10px;letter-spacing:2px;color:var(--dim);padding:0 12px 4px;text-align:center}
+#rBox td{padding:6px 12px;text-align:center;background:#0b1022cc}#rBox td:first-child{text-align:left;min-width:130px;font-style:italic}
+#rBox tr.t0 td:first-child{box-shadow:inset 3px 0 0 var(--blue)}#rBox tr.t1 td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
+#rBox tr.me td{color:var(--volt)}#rBox b{font-size:9.5px;letter-spacing:1.5px;background:var(--volt);color:#0b0f1f;padding:1px 5px;margin-left:6px;font-style:normal}
+.cols2{display:flex;gap:14px}.cols2>div{flex:1}
 #res .btns button{height:46px;padding:0 26px;font-size:18px;min-width:150px}
 /* ranks */
 #ranks .wrap{position:absolute;left:50%;top:calc(54px + env(safe-area-inset-top));bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100vw - 36px));display:flex;gap:14px}
@@ -274,6 +289,7 @@ body.ingame:not(.inmenu) #bMenu{display:flex}
  <div class="nav">
   <button id="nRanks">RANKS</button>
   <button id="nTut">TUTORIAL</button>
+  <button id="nAcc">ACCOUNT <em id="nAccT"></em></button>
   <button disabled style="opacity:.55;cursor:default">GARAGE <em>SOON</em></button>
   <button disabled style="opacity:.55;cursor:default">ITEM SHOP <em>SOON</em></button>
  </div>
@@ -283,12 +299,12 @@ body.ingame:not(.inmenu) #bMenu{display:flex}
 </div>
 <div class="scr" id="modes"><div class="shade-f"></div>
  <button class="slab back" data-back>← BACK</button><div class="ttl">PLAY</div>
- <div class="tabs" id="mTabs"><button data-t="ranked" class="sel">RANKED</button><button data-t="private">PRIVATE</button><button data-t="cpu">VS CPU</button><button data-t="free">FREE HIT</button></div>
+ <div class="tabs" id="mTabs"><button data-t="ranked" class="sel"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8"/></svg>RANKED</button><button data-t="private"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 14.2c3 0 6 1.6 6 4.8"/></svg>PRIVATE</button><button data-t="cpu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>VS CPU</button><button data-t="free"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6.5c3 2.5 9 2.5 12 0M6 17.5c3-2.5 9-2.5 12 0"/></svg>FREE HIT</button></div>
  <div class="sect on" data-s="ranked">
   <button class="mc" data-m="q1"><div class="art" style="background:linear-gradient(160deg,#ff8a1f30,#0d1328 55%),repeating-linear-gradient(115deg,#ffffff07 0 2px,#0000 2px 14px)"></div><div class="num">1V1</div>
-   <div class="in"><span class="tag2">RANKED</span><h3>DUEL</h3><div class="rr" id="mR1"></div></div></button>
+   <div class="in"><span class="tag2">RANKED</span><h3>DUEL</h3><div class="rr" id="mR1"></div><div class="cpu" id="mC1"></div></div><div class="go">PLAY ▸</div></button>
   <button class="mc" data-m="q2"><div class="art" style="background:linear-gradient(160deg,#2f8cff38,#0d1328 55%),repeating-linear-gradient(115deg,#ffffff07 0 2px,#0000 2px 14px)"></div><div class="num">2V2</div>
-   <div class="in"><span class="tag2">RANKED</span><h3>DOUBLES</h3><div class="rr" id="mR2"></div></div></button>
+   <div class="in"><span class="tag2">RANKED</span><h3>DOUBLES</h3><div class="rr" id="mR2"></div><div class="cpu" id="mC2"></div></div><div class="go">PLAY ▸</div></button>
  </div>
  <div class="sect" data-s="private">
   <div class="pc"><div class="k">HOST A LOBBY</div>
@@ -340,6 +356,7 @@ body.ingame:not(.inmenu) #bMenu{display:flex}
   <div id="rT" class="w">VICTORY</div>
   <div id="rS"></div><div id="rM"></div>
   <div id="rR"><div id="rEm"></div><div><div class="nm" id="rRN">GOLD II</div><div class="bar"><i id="rB"></i></div><div class="ev" id="rEv"></div></div><div class="dl" id="rD">+0</div></div>
+  <div id="rBox"></div>
   <div class="btns"><button class="slab volt" id="again">PLAY AGAIN</button><button class="slab dark" id="toMenu">MENU</button></div>
  </div>
 </div>
@@ -355,6 +372,8 @@ body.ingame:not(.inmenu) #bMenu{display:flex}
   <div class="k" id="sBkK">BACK UP YOUR ACCOUNT</div>
   <div class="note" id="sBkN">Add a password so you can log in on another device. Without one, this name only lives on this device.</div>
   <div class="row2" style="margin-bottom:12px"><input class="fld" id="sPw" type="password" maxlength="64" placeholder="NEW PASSWORD" autocomplete="new-password" style="letter-spacing:1px;font-size:15px;text-transform:none"><button class="slab volt" id="sBk">SAVE</button></div>
+  <div class="cols2"><div><div class="k">SOUND</div><div class="chips" id="sSnd"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+   <div><div class="k">SCREEN SHAKE</div><div class="chips" id="sShk"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div></div>
   <div class="k">OFFLINE FIELD</div><div class="chips" id="sLay"><button data-l="high">HIGHSTACK</button><button data-l="short">SHORTSTACK</button></div>
   <button class="slab dark" id="sOut" style="width:100%;height:40px;font-size:15px">LOG OUT</button>
  </div>
@@ -435,7 +454,8 @@ function noise(d,v,fq,q){if(!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuff
 const sfx={hit:p=>{tone(90+p*4,.18,'sine',.25+p*.012,45);noise(.08,.15+p*.01,1800,1)},jump:()=>tone(260,.12,'triangle',.08,420),flip:()=>noise(.16,.12,2600,1.5),
  bounce:p=>tone(140,.08,'sine',Math.min(.2,p*.015),90),land:()=>noise(.06,.08,500,1),goal:()=>{tone(60,1.2,'sawtooth',.35,30);noise(1.4,.5,500,.4);setTimeout(()=>{tone(523,.25,'triangle',.12);tone(659,.3,'triangle',.1);tone(784,.45,'triangle',.1)},150)},
  beep:h=>tone(h?880:440,.18,'square',.07),bump:()=>{tone(120,.12,'square',.12,70);noise(.1,.15,900,1)}};
-for(const k in sfx){const f=sfx[k];sfx[k]=(...a)=>{if(!RESIM)return f(...a)}}
+let MUTED=false,NOSHAKE=false;try{MUTED=localStorage.getItem('od_snd')==='0';NOSHAKE=localStorage.getItem('od_shk')==='0'}catch(e){}
+for(const k in sfx){const f=sfx[k];sfx[k]=(...a)=>{if(!RESIM&&!MUTED)return f(...a)}}
 
 // ================= car physics =================
 function carAxes(c){const cs=Math.cos(c.th),sn=Math.sin(c.th);return{X:{x:cs,y:sn},U:{x:-sn,y:cs},F:{x:cs*c.dir,y:sn*c.dir}}}
@@ -1413,7 +1433,7 @@ function camTarget(){
 function updCam(dt){const g=G3,t=camTarget(),k=1-Math.exp(-dt*(S.phase==='menu'?1:5)),kd=1-Math.exp(-dt*2.6);
  if(g.cd>45&&S.phase!=='menu'){g.cx=t.tx;g.cy=t.ty;g.cd=t.d}
  g.cx+=(t.tx-g.cx)*k;g.cy+=(t.ty-g.cy)*k;g.cd+=(t.d-g.cd)*kd;g.cn=(g.cn||0)+((t.near||0)*.6-(g.cn||0))*kd;
- const sh=S.shake*S.shake*1.1;S.shake=Math.max(0,S.shake-dt*1.6);
+ const sh=NOSHAKE?0:S.shake*S.shake*1.1;S.shake=Math.max(0,S.shake-dt*1.6);
  g.cam.position.set(g.cx-g.cn*g.cd*.3+(rnd()-.5)*sh,g.cy+g.cd*(window.__pk||.17)+(rnd()-.5)*sh,g.cd*.97);g.cam.lookAt(g.cx+g.cn*1.5,g.cy,0);   // near an end the camera swings round toward the goal so you see into its mouth   // raised broadcast angle looking down onto a wide pitch
  if(TUT.on&&TUT.intro&&!BOT){const c=cars[0],a=Math.sin(performance.now()/1000*.18)*1.05,R=8.2;g.cam.position.set(c.x+Math.sin(a)*R,1.9+Math.cos(a*1.3)*.5,Math.cos(a)*R);g.cam.lookAt(c.x,2.3,0)}
  else if(S.phase==='menu'&&!BOT){const c=cars[0],t=performance.now()/1000,a=.6+Math.sin(t*.16)*.34,R=6.7,o=W>Hs*1.35?1.9:1;   // menus: slow three-quarter turntable shot, car set right of the panels
@@ -1530,7 +1550,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  let ts=1;if(S.slow>0){S.slow-=dt;ts=.3}
  if(NET.on)netFrame(dt);else if(!S.pause){acc+=dt*ts*GS;let n=0;while(acc>=STEP&&n<12){snap();step(STEP);acc-=STEP;n++}ALPHA=clamp(acc/STEP,0,1)}
  updParts(dt*ts);updRings(dt*ts);
- if(eng){const me=meCar(),sp=hyp(me.vx,me.vy);eng.o.frequency.value=55+sp*5+(me.boosting?30:0);eng.g.gain.value=S.phase==='play'||S.phase==='count'?.025+sp*.002:0}
+ if(eng){const me=meCar(),sp=hyp(me.vx,me.vy);eng.o.frequency.value=55+sp*5+(me.boosting?30:0);eng.g.gain.value=!MUTED&&(S.phase==='play'||S.phase==='count')?.025+sp*.002:0}
  render(dt);}
 addEventListener("resize",resize);initGfx();resize();requestAnimationFrame(frame);
 
@@ -1697,8 +1717,8 @@ $('sBk').onclick=backup;$('sPw').addEventListener('keydown',e=>{if(e.key==='Ente
 function paintProfile(){const p=ACCT.prof;if(!p)return;const two=UI.mode!=='q1',m=two?p.m2:p.m1,g=two?p.g2:p.g1,r=rankOf(m,g);
  $('hN').textContent=p.n;$('hR').textContent=r.name+' · '+(two?'2V2':'1V1');$('hEm').innerHTML=emblem(m,g,44);$('hB').style.width=Math.round(r.f*100)+'%';
  const pos=two?p.p2:p.p1;$('hW').textContent=pos?'#'+pos+' IN THE WORLD':'';
- for(const k of [1,2]){const r2=rankOf(p['m'+k],p['g'+k]),ps=p['p'+k];$('mR'+k).innerHTML=emblem(p['m'+k],p['g'+k],22)+r2.name+(ps?' · #'+ps:'')}
- $('hBk').style.display=p.bk?'none':'block';
+ for(const k of [1,2]){const r2=rankOf(p['m'+k],p['g'+k]),ps=p['p'+k];$('mR'+k).innerHTML=emblem(p['m'+k],p['g'+k],22)+r2.name+(ps?' · #'+ps:'');$('mC'+k).innerHTML='VS CPU <b>'+rankBot(p['m'+k]).name+'</b>'}
+ $('hBk').style.display='none';$('nAccT').textContent=p.bk?'BACKED UP':'BACK UP';$('nAccT').className=p.bk?'ok':'warn';
  $('sN').textContent=p.n;$('sBkK').textContent=p.bk?'CHANGE PASSWORD':'BACK UP YOUR ACCOUNT';
  $('sBkN').textContent=p.bk?'Backed up. Log in with your name and password on any device.':'Add a password so you can log in on another device. Without one, this name only lives on this device.'}
 function toHome(){showcase();if(!ACCT.tok){toAuth();return}paintProfile();show('home');$('qcard').style.display='none';$('pBox').style.display='flex';
@@ -1708,7 +1728,7 @@ $('hBk').onclick=()=>{paintProfile();show('sets');setTimeout(()=>$('sPw').focus(
 
 $('nTut').onclick=()=>{hideScr();RK=null;setRoster([{team:0},{team:1,cpu:true}],0);startTutorial()};
 $('nRanks').onclick=()=>openRanks();
-$('nSet').onclick=()=>{paintProfile();show('sets')};
+$('nSet').onclick=()=>{paintProfile();show('sets')};$('nAcc').onclick=()=>{paintProfile();show('sets');if(ACCT.prof&&!ACCT.prof.bk)setTimeout(()=>$('sPw').focus(),50)};
 $('sOut').onclick=logout;
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const t=b.dataset.back;if(t)show(t);else toHome()});
 
@@ -1720,14 +1740,21 @@ document.querySelectorAll('#modes [data-m]').forEach(b=>b.onclick=()=>{const m=b
 
 // ---- ranked (for now against CPUs on this device: the level follows your rank, the result counts on the server)
 let RK=null;
+// the ranked CPU slides smoothly with your rating: Rookie at 0, Pro at 200, All-Star at 400, Elite at 600, and past that Elite+
+DIFF['elite+']={react:.04,flip:1,aerial:.95,aSlack:1.25,boost:1,err:.36,jump:1,hitOff:.45,tt:1,pflip:.7,pflipT:.25};
+const BOTK=[[0,'rookie'],[200,'pro'],[400,'allstar'],[600,'elite'],[760,'elite+']],BDEF={aSlack:1,hitOff:.7,tt:0,pflip:0,pflipT:.25,aerial:0};
+function rankBot(m){let i=0;while(i<BOTK.length-2&&m>=BOTK[i+1][0])i++;const [m0,a]=BOTK[i],[m1,b]=BOTK[i+1],t=clamp((m-m0)/(m1-m0),0,1),A=DIFF[a],B=DIFF[b],o={};
+ for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k]??BDEF[k]??0,y=B[k]??BDEF[k]??0;o[k]=x+(y-x)*t}o.tt=o.tt>=.5?1:0;
+ return{D:o,name:(t<.5?a:b).toUpperCase().replace('ALLSTAR','ALL-STAR')}}
 async function playMode(m){if(!ACCT.tok){toAuth();return}const mode=m==='q1'?'1v1':'2v2';
  toast('Finding a match…');let r;try{r=await api('rstart',{tok:ACCT.tok,mode})}catch(e){toast("Can't reach the server. Ranked needs it, but you can still play vs CPU.");return}
  if(!r.ok){if(r.error==='auth'){ACCT.tok=null;ACCT.prof=null;saveAcc();toAuth()}else toast('Something went wrong. Try again.');return}
  if(r.pen)toast('Your last ranked match counted as a loss (you left it)');ACCT.prof=r.prof;saveAcc();
  au();hideScr();RK={tid:r.tid,mode,bot:r.bot,t0:performance.now(),done:false};
  const ro=[{team:0}];if(mode==='2v2')ro.push({team:0,cpu:true});ro.push({team:1,cpu:true});if(mode==='2v2')ro.push({team:1,cpu:true});
- setRoster(ro,0);diff=r.bot;D=DIFF[r.bot];if(G3)buildArena(pickRandom());startMatch();
- banner(mode==='1v1'?'RANKED DUEL':'RANKED DOUBLES','VS CPU · '+r.bot.toUpperCase().replace('ALLSTAR','ALL-STAR'),'#fff',2.2)}
+ const mm=r.prof[mode==='1v1'?'m1':'m2'],rb=rankBot(mm);RK.bot=rb.name;
+ setRoster(ro,0);diff=rb.name.toLowerCase().replace('-','');D=rb.D;if(G3)buildArena(pickRandom());startMatch();
+ banner(mode==='1v1'?'RANKED DUEL':'RANKED DOUBLES','VS CPU · '+rb.name,'#fff',2.2)}
 function needHigh(act){LS.set('od_layout','high');try{sessionStorage.setItem('od_resume',act)}catch(e){}location.reload()}
 
 // ---- in-game menu (pause button, or Esc)
@@ -1847,13 +1874,16 @@ function paintRR(rr){const old=rankOf(rr.o,rr.g-1),nw=rankOf(rr.m,rr.g);
  const d=rr.m-rr.o;$('rD').textContent=(d>=0?'+':'')+d;$('rD').className='dl '+(d>=0?'up':'dn');$('rEv').textContent=rr.g<=PLACE?'PLACEMENT '+rr.g+'/'+PLACE:rr.m+' MMR';
  setTimeout(()=>{$('rB').style.transition='';$('rB').style.width=Math.round(nw.f*100)+'%';if(nw.name!==old.name){setTimeout(()=>{$('rEm').innerHTML=emblem(rr.m,rr.g,52);$('rRN').textContent=nw.name;
   const up=nw.t>old.t||(nw.t===old.t&&nw.d>old.d);if(rr.g===PLACE)toast('Placed: '+nw.name);else toast((up?'Division up: ':'Division down: ')+nw.name);sfx.beep(up)},700)}},450)}
-function paintResult(won,sc,ot,sub){show('res');$('rR').style.display='none';const t=$('rT');t.textContent=won?'VICTORY':'DEFEAT';t.className=won?'w':'l';
+function paintBox(){const b=$('rBox');if(NET.on||!cars.length){b.innerHTML='';return}
+ const sc=c=>c.stats.goals*100+c.stats.saves*50,mvp=cars.reduce((a,c)=>sc(c)>sc(a)?c:a,cars[0]),nm=c=>c.me?'YOU':(c.name||'CPU').replace(/[<&]/g,'');
+ b.innerHTML='<table><tr><th></th><th>GOALS</th><th>SAVES</th></tr>'+[0,1].map(t=>cars.filter(c=>c.team===t).map(c=>'<tr class="t'+t+(c.me?' me':'')+'"><td>'+nm(c)+(c===mvp&&sc(c)>0?' <b>MVP</b>':'')+'</td><td>'+c.stats.goals+'</td><td>'+c.stats.saves+'</td></tr>').join('')).join('')+'</table>'}
+function paintResult(won,sc,ot,sub){setTimeout(paintBox,0);show('res');$('rR').style.display='none';const t=$('rT');t.textContent=won?'VICTORY':'DEFEAT';t.className=won?'w':'l';
  t.style.animation='none';void t.offsetWidth;t.style.animation='';
  $('rS').innerHTML=`<span class="b">${sc[0]}</span><span class="d">${ot?'OT':'–'}</span><span class="o">${sc[1]}</span>`;$('rM').textContent=sub}
 function offlineOver(w,ff){const rk=RK&&!RK.done?RK:null;
  if(rk){rk.done=true;api('rfin',{tok:ACCT.tok,tid:rk.tid,won:w===0}).then(r=>{if(r.ok){ACCT.prof=r.prof;saveAcc();rk.rr=r.rr;if(rk.shown&&UI.cur==='res')paintRR(r.rr)}else toast(r.error==='early'?'That match was too short to count':"This result didn't count")}).catch(()=>toast("Couldn't reach the server, so this result didn't count"))}
  setTimeout(()=>{if(S.phase!=='over'||NET.on)return;
-  paintResult(w===0,S.score,S.ot,(rk?(rk.mode==='1v1'?'RANKED DUEL':'RANKED DOUBLES')+' · VS CPU':'OFFLINE · CPU '+diff.toUpperCase().replace('ALLSTAR','ALL-STAR'))+(ff?' · FORFEIT':''));
+  paintResult(w===0,S.score,S.ot,(rk?(rk.mode==='1v1'?'RANKED DUEL':'RANKED DOUBLES')+' · VS '+rk.bot:'OFFLINE · CPU '+diff.toUpperCase().replace('ALLSTAR','ALL-STAR'))+(ff?' · FORFEIT':''));
   if(rk){rk.shown=true;if(rk.rr)paintRR(rk.rr)}
   $('again').textContent='PLAY AGAIN';$('again').onclick=rk?()=>playMode(rk.mode==='1v1'?'q1':'q2'):go;$('toMenu').textContent='MENU';$('toMenu').onclick=()=>toHome()},ff?300:1300)}
 
@@ -1869,6 +1899,8 @@ document.querySelectorAll('#rkTab button').forEach(b=>b.onclick=()=>{rkM=+b.data
 // ---- offline vs CPU
 let offSize=1;
 document.querySelectorAll('#offSz button').forEach(b=>b.onclick=()=>{offSize=+b.dataset.n;document.querySelectorAll('#offSz button').forEach(x=>x.classList.toggle('sel',x===b))});
+for(const [id,key,get,set] of [['sSnd','od_snd',()=>!MUTED,v=>MUTED=!v],['sShk','od_shk',()=>!NOSHAKE,v=>NOSHAKE=!v]]){const bs=document.querySelectorAll('#'+id+' button'),paint=()=>bs.forEach(b=>b.classList.toggle('sel',(b.dataset.v==='1')===get()));paint();
+ bs.forEach(b=>b.onclick=()=>{set(b.dataset.v==='1');LS.set(key,b.dataset.v);paint();if(b.dataset.v==='1'&&id==='sSnd'){au();sfx.beep(true)}})}
 document.querySelectorAll('#sLay button').forEach(b=>{b.classList.toggle('sel',b.dataset.l===LAYOUT);b.onclick=()=>{if(b.dataset.l===LAYOUT)return;LS.set('od_layout',b.dataset.l);try{sessionStorage.setItem('od_resume','sets')}catch(e){}location.reload()}});
 
 function hideOv(){hideScr()}
